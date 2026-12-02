@@ -49,26 +49,26 @@ kk-030,kk,legitimate,service,"Сіз 5 желтоқсан сағат 10:30-да 
 kk-031,kk,legitimate,service,Magnum: тек бүгін барлық сүт өнімдеріне 20% жеңілдік! Толығырақ: magnum.kz,own,Ulzhan,,origin: agent_draft; hard case: legitimate but has a warning-like word
 kk-032,kk,legitimate,other_legitimate,eGov: жеке куәлік дайындау туралы өтінішіңіз орындалды. Құжатты ХҚКО-дан алуға болады.,own,Ulzhan,,origin: agent_draft; invented legitimate message
 kk-033,kk,legitimate,other_legitimate,Нархоз университеті: 10 желтоқсан сағат 14:00-де мансап күні өтеді. Тіркелу: narxoz.kz,own,Ulzhan,,origin: agent_draft; invented legitimate message
-ru-002,ru,scam,other_scam,"Ваш аккаунт взломали, подтвердите свою личность и смените пароль",https://www.zakon.kz/mnenie/6456140-moshennichestvo-s-pomoshchyu-SMS-kakie-skhemy-obmana-rasprostraneny-v-kazakhstane.html,Gulmira,,origin: article
-ru-004,ru,scam,fake_delivery,"Вам есть доставка. Пожалуйста, для подтверждения скажите код, который к вам пришёл.",own,Gulmira,,origin: human; spelling corrected by the coding agent
-ru-005,ru,scam,fake_bank,"Есть риск, что мошенники хотят взять кредит от вашего имени. Я из Нацбанка, хочу вам помочь.",own,Gulmira,,origin: human; spelling corrected by the coding agent
-ru-006,ru,legitimate,bank_notification,"Покупка: магазин, 5 800 тг. Остаток: 189 000 тг.",own,Gulmira,,origin: human; wording edited by the coding agent
-ru-007,ru,legitimate,bank_notification,Перевод от мамы: 20 000 тг.,own,Gulmira,,origin: human; wording edited by the coding agent
-ru-009,ru,legitimate,service,"Курьер подъезжает. Машина: белая Toyota, 123 ABC 02.",own,Gulmira,,origin: human; wording edited and car details added by the coding agent
-ru-010,ru,legitimate,personal,Где ты?,own,Gulmira,,origin: human
-ru-012,ru,legitimate,bank_notification,"Оплачено: вода, 4 350 тг. Спасибо!",own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-013,ru,legitimate,personal,"Девочки, завтра пара по эконометрике в 11:30, кабинет 305",own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-014,ru,legitimate,personal,Купи по дороге хлеб и молоко,own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-015,ru,legitimate,personal,"Скинь, пожалуйста, конспект по статистике, меня сегодня не было",own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-016,ru,legitimate,personal,"Срочно перезвони, я ключи дома забыла",own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-017,ru,legitimate,service,"Водитель ожидает: серая Kia, 456 KLM 02. Бесплатное ожидание 3 минуты",own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-019,ru,legitimate,service,Только до воскресенья скидка 20% на зимнюю обувь,own,Gulmira,,origin: agent_draft; checked by Gulmira
-ru-023,ru,scam,investment,"Здравствуйте! Вложите 50 000 тг и получайте 15 000 каждый день. Без риска, мест очень мало. Напишите менеджеру!",own,Gulmira,,origin: agent_draft; edited by Gulmira
-ru-024,ru,scam,fake_bank,"Ваша карта заблокирована. Чтобы разблокировать, отправьте номер карты и код из СМС!",own,Gulmira,,origin: agent_draft; edited by Gulmira
-ru-025,ru,scam,fake_delivery,"Почта Казахстана: ваша посылка прибыла на склад, но не может быть доставлена из-за неверной или неполной информации об адресе доставки. Пожалуйста, подтвердите свой правильный адрес по ссылке ниже, в противном случае посылка будет возвращена через 24 часа",https://www.zakon.kz/obshestvo/6479122-pereydite-po-ssylke-chtoby-poluchit-posylku-kazakhstantsam-raskryli-kto-im-otpravlyaet-eto-SMS.html,Gulmira,,origin: article
-ru-027,ru,scam,fake_delivery,Для повторной доставки оплатите 300 тенге,https://finance.kz/articles/novogodnie-moshenniki-rozygryshi-dostavka-blagotvoritelnost,Gulmira,,origin: article
-ru-029,ru,scam,fake_delivery,"Посылка ожидает вас. Перейдите по ссылке, чтобы избежать возврата",https://finance.kz/articles/novogodnie-moshenniki-rozygryshi-dostavka-blagotvoritelnost,Gulmira,,origin: article
-ru-030,ru,scam,relative_in_trouble,"Скинь 80 тысяч, пожалуйста, вечером верну",https://www.nur.kz/incident/crime/2444958-kazahstancev-predupredili-o-massovyh-vzlomah-telegram-i-whatsapp/,Gulmira,,origin: article; without context it cannot be told apart from a friend's request
-ru-031,ru,scam,relative_in_trouble,"Потом объясню, срочно нужны деньги. У меня счет заблокирован, перечисли сюда",https://www.nur.kz/incident/crime/2444958-kazahstancev-predupredili-o-massovyh-vzlomah-telegram-i-whatsapp/,Gulmira,,origin: article
-ru-032,ru,scam,other_scam,"Посмотри, это не ты на фото? Когда ты это снял?",https://www.nur.kz/incident/crime/2444958-kazahstancev-predupredili-o-massovyh-vzlomah-telegram-i-whatsapp/,Gulmira,,origin: article
-ru-033,ru,scam,relative_in_trouble,Привет! Срочно нужны 100 тысяч тенге. Можешь перевести? Вечером обязательно верну,https://24.kz/ru/news/economyc/805321-soobshchenie-v-whatsapp-mozhet-stoit-deneg-pyat-skhem-moshennikov,Gulmira,,origin: article; without context it cannot be told apart from a friend's request
+ru-002,ru,scam,other_scam,"Ваш аккаунт взломали, подтвердите свою личность и смените пароль",https://www.zakon.kz/mnenie/6456140-moshennichestvo-s-pomoshchyu-SMS-kakie-skhemy-obmana-rasprostraneny-v-kazakhstane.html,Gulmira,Ulzhan,origin: article
+ru-004,ru,scam,fake_delivery,"Вам есть доставка. Пожалуйста, для подтверждения скажите код, который к вам пришёл.",own,Gulmira,Ulzhan,origin: human; spelling corrected by the coding agent
+ru-005,ru,scam,fake_bank,"Есть риск, что мошенники хотят взять кредит от вашего имени. Я из Нацбанка, хочу вам помочь.",own,Gulmira,Ulzhan,origin: human; spelling corrected by the coding agent
+ru-006,ru,legitimate,bank_notification,"Покупка: магазин, 5 800 тг. Остаток: 189 000 тг.",own,Gulmira,Ulzhan,origin: human; wording edited by the coding agent
+ru-007,ru,legitimate,bank_notification,Перевод от мамы: 20 000 тг.,own,Gulmira,Ulzhan,origin: human; wording edited by the coding agent
+ru-009,ru,legitimate,service,"Курьер подъезжает. Машина: белая Toyota, 123 ABC 02.",own,Gulmira,Ulzhan,origin: human; wording edited and car details added by the coding agent
+ru-010,ru,legitimate,personal,Где ты?,own,Gulmira,Ulzhan,origin: human
+ru-012,ru,legitimate,bank_notification,"Оплачено: вода, 4 350 тг. Спасибо!",own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-013,ru,legitimate,personal,"Девочки, завтра пара по эконометрике в 11:30, кабинет 305",own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-014,ru,legitimate,personal,Купи по дороге хлеб и молоко,own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-015,ru,legitimate,personal,"Скинь, пожалуйста, конспект по статистике, меня сегодня не было",own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-016,ru,legitimate,personal,"Срочно перезвони, я ключи дома забыла",own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-017,ru,legitimate,service,"Водитель ожидает: серая Kia, 456 KLM 02. Бесплатное ожидание 3 минуты",own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-019,ru,legitimate,service,Только до воскресенья скидка 20% на зимнюю обувь,own,Gulmira,Ulzhan,origin: agent_draft; checked by Gulmira
+ru-023,ru,scam,investment,"Здравствуйте! Вложите 50 000 тг и получайте 15 000 каждый день. Без риска, мест очень мало. Напишите менеджеру!",own,Gulmira,Ulzhan,origin: agent_draft; edited by Gulmira
+ru-024,ru,scam,fake_bank,"Ваша карта заблокирована. Чтобы разблокировать, отправьте номер карты и код из СМС!",own,Gulmira,Ulzhan,origin: agent_draft; edited by Gulmira
+ru-025,ru,scam,fake_delivery,"Почта Казахстана: ваша посылка прибыла на склад, но не может быть доставлена из-за неверной или неполной информации об адресе доставки. Пожалуйста, подтвердите свой правильный адрес по ссылке ниже, в противном случае посылка будет возвращена через 24 часа",https://www.zakon.kz/obshestvo/6479122-pereydite-po-ssylke-chtoby-poluchit-posylku-kazakhstantsam-raskryli-kto-im-otpravlyaet-eto-SMS.html,Gulmira,Ulzhan,origin: article
+ru-027,ru,scam,fake_delivery,Для повторной доставки оплатите 300 тенге,https://finance.kz/articles/novogodnie-moshenniki-rozygryshi-dostavka-blagotvoritelnost,Gulmira,Ulzhan,origin: article
+ru-029,ru,scam,fake_delivery,"Посылка ожидает вас. Перейдите по ссылке, чтобы избежать возврата",https://finance.kz/articles/novogodnie-moshenniki-rozygryshi-dostavka-blagotvoritelnost,Gulmira,Ulzhan,origin: article
+ru-030,ru,scam,relative_in_trouble,"Скинь 80 тысяч, пожалуйста, вечером верну",https://www.nur.kz/incident/crime/2444958-kazahstancev-predupredili-o-massovyh-vzlomah-telegram-i-whatsapp/,Gulmira,Ulzhan,origin: article; without context it cannot be told apart from a friend's request
+ru-031,ru,scam,relative_in_trouble,"Потом объясню, срочно нужны деньги. У меня счет заблокирован, перечисли сюда",https://www.nur.kz/incident/crime/2444958-kazahstancev-predupredili-o-massovyh-vzlomah-telegram-i-whatsapp/,Gulmira,Ulzhan,origin: article
+ru-032,ru,scam,other_scam,"Посмотри, это не ты на фото? Когда ты это снял?",https://www.nur.kz/incident/crime/2444958-kazahstancev-predupredili-o-massovyh-vzlomah-telegram-i-whatsapp/,Gulmira,Ulzhan,origin: article
+ru-033,ru,scam,relative_in_trouble,Привет! Срочно нужны 100 тысяч тенге. Можешь перевести? Вечером обязательно верну,https://24.kz/ru/news/economyc/805321-soobshchenie-v-whatsapp-mozhet-stoit-deneg-pyat-skhem-moshennikov,Gulmira,Ulzhan,origin: article; without context it cannot be told apart from a friend's request
