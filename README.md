@@ -67,6 +67,10 @@ python -m eval.run --split dev                  # the agent on the dev set
 python -m eval.run --split test --prompts-frozen  # final run, only after the prompt freeze
 ```
 
+Baselines (PLAN.md): the same command with `--system keywords` (scam if any typical scam
+word appears; no API, free) or `--system llm_only` (the agent's model, one request, no
+tools, no safety floor). Run all three on the same split to fill the results table.
+
 `eval.run` prints accuracy, missed-scam rate, false-alarm rate and groundedness (overall and
 per language), plus rejected messages, rules-only fallbacks, LLM calls, time and tokens per
 message. Per-message results go to `eval/results/*.jsonl` (git-ignored); they contain ids
@@ -91,6 +95,7 @@ eval/
   split.py           fixed, stratified dev/test split
   metrics.py         accuracy, missed scams, false alarms, groundedness, cost
   run.py             python -m eval.run: run a system over dev or test
+  baselines.py       keyword baseline and LLM-only baseline
 data/                labelled messages (rules in data/README.md)
 tests/               pytest tests and the fake client
 ```

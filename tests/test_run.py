@@ -122,3 +122,18 @@ def test_test_set_needs_frozen_prompts(data_dir, tmp_path, always_scam):
 
 def test_missing_split(tmp_path, always_scam):
     assert main(["--data", str(tmp_path)]) == 1
+
+
+def test_keyword_baseline_runs_from_the_command_line(data_dir, tmp_path, capsys):
+    # The keyword baseline needs no API, so it runs for real here.
+    results_dir = tmp_path / "results"
+    assert main(["--system", "keywords", "--split", "dev", "--data", str(data_dir),
+                 "--results", str(results_dir)]) == 0
+    [path] = results_dir.glob("keywords-dev-*.jsonl")
+    labels = [json.loads(line)["label"] for line in path.read_text(encoding="utf-8").splitlines()]
+    assert labels == ["scam", "legitimate"]
+    assert "100.0%" in capsys.readouterr().out
+
+
+def test_all_three_systems_are_registered():
+    assert set(run.SYSTEMS) == {"agent", "keywords", "llm_only"}

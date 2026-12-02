@@ -202,3 +202,16 @@ is not used by accident while prompts are still being tuned. Result files and th
 table contain ids, labels and numbers, never the message text, so sharing results does not
 expose the test set (compare Gulmira's entry on the English test set printed by her agent). Configuration errors (bad key, unknown model) stop the
 run instead of being recorded per message, as in D6.
+
+**D-U5 (2026-12-02, Ulzhan). The two baselines, written once and not tuned.**
+`keywords`: "scam" if the message contains any word from a fixed list of typical scam
+words (codes, cards, transfers, prizes, blocking, urgency, links) in Russian, Kazakh and
+English; no negation and no context, so a real bank SMS "Код 4821. Никому не сообщайте"
+counts as scam on purpose. `llm_only`: the agent's model and effort, one request with
+the same label definitions as the agent's prompt, no tools and no safety floor; the
+answer is constrained by structured output (JSON schema with the three labels), so no
+free-text parsing. Outages are recorded as "rejected" with `error`; configuration errors
+stop the run (as in D6). Neither the keyword list nor the baseline prompt may be changed
+after the first results are seen; otherwise the comparison would be tuned. Caveat: the
+agent that wrote the keyword list had also drafted the Kazakh messages (D-U2), although
+the list follows general warning vocabulary, not those texts.

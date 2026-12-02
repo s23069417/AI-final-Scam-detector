@@ -6,8 +6,11 @@ Owner: Ulzhan.
     python -m eval.run --split dev --limit 5        # a quick try on 5 messages
     python -m eval.run --split test --prompts-frozen  # final run (PLAN.md: after 8 Dec)
 
-A "system" is a function text -> prediction dict. Today there is one system,
-"agent" (the product). The two baselines from PLAN.md are added to SYSTEMS later.
+A "system" is a function text -> prediction dict:
+    agent      the product (LLM + tools + safety floor)
+    keywords   baseline 1: scam if any typical scam word appears (no LLM, free)
+    llm_only   baseline 2: the same LLM, one request, no tools
+For example: python -m eval.run --system keywords --split dev
 
 Results go to eval/results/<system>-<split>-<time>.jsonl, one line per message.
 They hold ids, labels and numbers, never the message text, so a results file
@@ -28,6 +31,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from eval.baselines import keywords_system, llm_only_system
 from eval.dataset import Message, load_messages
 from eval.metrics import format_table
 from eval.split import DATA_DIR
@@ -74,7 +78,11 @@ def agent_system(agent: Any = None) -> PredictFunction:
     return predict
 
 
-SYSTEMS: dict[str, Callable[[], PredictFunction]] = {"agent": agent_system}
+SYSTEMS: dict[str, Callable[[], PredictFunction]] = {
+    "agent": agent_system,
+    "keywords": keywords_system,
+    "llm_only": llm_only_system,
+}
 
 
 def run_messages(
