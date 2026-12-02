@@ -384,6 +384,9 @@ Ulzhan ru, en by one of them), who write their name into `checked_by`.
 All three systems on dev (31 messages), `--offline` (the short links in our data are
 invented, so following them would only make runs differ), model `claude-haiku-5-5`,
 Ulzhan's own API key. Cost of both paid runs together: about $0.02.
+The three result files are committed (`eval/results/*-dev-20261202-*.jsonl`, added with
+`git add -f` because results are git-ignored by default): ids, labels and numbers only;
+checked that no field is longer than 40 characters and no message text is in them.
 
 | system | prompt | accuracy | missed scams | false alarms | LLM calls / msg | s / msg |
 |---|---|---|---|---|---|---|
