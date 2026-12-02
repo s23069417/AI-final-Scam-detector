@@ -163,3 +163,30 @@ asked to move English data to `data/raw/en.csv` and to have test messages writte
 someone other than the prompt author, so the exposed lines will likely be replaced.
 Lesson: always write `"${B}:path"` in shell commands; never print a whole commit that
 may touch `data/test/`.
+
+## 2026-12-02 — Gulmira (first run on the real API, with Claude Code)
+
+First live run: 4 invented Russian messages (2 scam, 2 legitimate), `claude-haiku-5-5`,
+prompt `v0-draft`. All 4 labels were as expected, Claude called all three tools each time,
+no ungrounded citations, 2 LLM calls and 3-5 seconds per message. This is a smoke test,
+not an evaluation.
+Seen in the run: 3 of 4 rationales were in English although the messages were Russian and
+the prompt asks for the language of the message. Passed to Tomiris (prompt owner).
+
+**D16. The fallback error names the cause's type, never its text.**
+`error` is now e.g. `api_unavailable: APIConnectionError from TypeError`. The text of an
+HTTP error can contain the API key, so it is not stored. In the evaluation, rows with
+`source = rules_fallback` must be counted separately and not as agent results.
+
+**W10. The coding agent printed an API key in the chat.**
+While checking why `.env` did not work, the agent's script printed the `SCAM_EFFORT` line,
+assuming it was harmless. The key had been pasted into that line by mistake. The key was
+never committed. It has to be revoked; a new one was created.
+Lesson: scripts that check `.env` print only yes/no, never a line of the file. The new key
+was entered in a dialog with hidden input.
+
+**W11. A local library bug looked like a network failure.**
+The Anaconda base environment has Brotli 1.0.9, which is too old for `httpx2`. It raised
+`TypeError`, the SDK wrapped it in `APIConnectionError`, and the agent silently fell back
+to rules: the weak spot in D6. Noticed because `source` was `rules_fallback` and
+`llm_calls` was 0. A clean `.venv` (README, Setup) fixed it; D16 makes the cause visible.
