@@ -9,3 +9,14 @@ ru-007,ru,legitimate,bank_notification,Перевод от мамы: 20 000 тг
 ru-008,ru,legitimate,bank_notification,Код для входа: 1223. НИКОМУ НЕ ГОВОРИТЕ КОД.,own,Gulmira,,origin: human; wording edited by the coding agent
 ru-009,ru,legitimate,service,"Курьер подъезжает. Машина: белая Toyota, 123 ABC 02.",own,Gulmira,,origin: human; wording edited and car details added by the coding agent
 ru-010,ru,legitimate,personal,Где ты?,own,Gulmira,,origin: human
+ru-011,ru,legitimate,bank_notification,Выписка за ноябрь готова. Посмотреть: halykbank.kz,own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-012,ru,legitimate,bank_notification,"Оплачено: вода, 4 350 тг. Спасибо!",own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-013,ru,legitimate,personal,"Девочки, завтра пара по эконометрике в 11:30, кабинет 305",own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-014,ru,legitimate,personal,Купи по дороге хлеб и молоко,own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-015,ru,legitimate,personal,"Скинь, пожалуйста, конспект по статистике, меня сегодня не было",own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-016,ru,legitimate,personal,"Срочно перезвони, я ключи дома забыла",own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-017,ru,legitimate,service,"Водитель ожидает: серая Kia, 456 KLM 02. Бесплатное ожидание 3 минуты",own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-018,ru,legitimate,service,Напоминаем: вы записаны к стоматологу 5 декабря в 15:00,own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-019,ru,legitimate,service,Только до воскресенья скидка 20% на зимнюю обувь,own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-020,ru,legitimate,other_legitimate,Activ: ваш баланс пополнен на 100 тг,own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-021,ru,legitimate,other_legitimate,Уважаемые студенты! Расписание экзаменов опубликовано на портале,own,Gulmira,,origin: agent_draft; checked by Gulmira
