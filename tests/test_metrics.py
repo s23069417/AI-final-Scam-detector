@@ -2,7 +2,14 @@
 
 import pytest
 
-from eval.metrics import by_language, compute, format_table, predicted_class
+from eval.metrics import (
+    by_language,
+    by_origin,
+    compute,
+    format_table,
+    no_llm_answer,
+    predicted_class,
+)
 
 
 def result(gold, label, lang="kk", **extra):
@@ -61,7 +68,7 @@ def test_cost_and_time():
     assert m["llm_calls_per_message"] == 2
     assert m["seconds_per_message"] == 1.5
     assert (m["input_tokens"], m["output_tokens"]) == (1500, 150)
-    assert m["rules_fallbacks"] == 1
+    assert m["no_llm_answer"] == 1  # left out of quality, but its cost still counts
 
 
 def test_empty_groups_give_none_not_a_crash():
@@ -83,3 +90,51 @@ def test_format_table():
     assert lines[1].split()[:3] == ["all", "2", "50.0%"]
     assert any(line.startswith("en") for line in lines)
     assert "—" in table  # a share that cannot be computed is shown as a dash
+
+
+def test_rows_without_llm_answer_are_left_out_of_quality():
+    # D-G1 / D-U6: a rules-only fallback of the agent and a failed llm_only call say
+    # nothing about the system, so they do not count as right or wrong.
+    results = [
+        result("scam", "scam", source="agent"),
+        result("scam", "scam", source="rules_fallback", error="api_unavailable: X"),
+        result("legitimate", "rejected", source="llm_only", error="api_unavailable: X"),
+        result("scam", "rejected", error="The message is empty."),  # input rule: still counted
+    ]
+    m = compute(results)
+    assert (m["messages"], m["messages_total"], m["no_llm_answer"]) == (2, 4, 2)
+    assert m["accuracy"] == 0.5
+    assert m["missed_scam_rate"] == 0.5
+    assert m["rejected"] == 1
+
+
+def test_no_llm_answer():
+    assert no_llm_answer({"source": "rules_fallback", "label": "scam"})
+    assert no_llm_answer({"source": "llm_only", "label": "rejected"})
+    assert not no_llm_answer({"source": "llm_only", "label": "scam"})
+    assert not no_llm_answer({"source": "keywords", "label": "legitimate"})
+    assert not no_llm_answer({"label": "rejected"})
+
+
+def test_by_origin():
+    origins = by_origin(
+        [
+            result("scam", "scam", origin="article"),
+            result("scam", "legitimate", origin="agent_draft"),
+            result("scam", "scam"),  # no origin recorded
+        ]
+    )
+    assert set(origins) == {"article", "agent_draft", "unknown"}
+    assert origins["article"]["accuracy"] == 1
+    assert origins["agent_draft"]["accuracy"] == 0
+
+
+def test_table_shows_origins_and_warns_about_missing_answers():
+    table = format_table(
+        [
+            result("scam", "scam", origin="human"),
+            result("scam", "scam", origin="human", source="rules_fallback"),
+        ]
+    )
+    assert any(line.startswith("origin:human") for line in table.splitlines())
+    assert "WARNING: 1 of 2 messages got no LLM answer" in table
