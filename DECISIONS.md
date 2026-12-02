@@ -153,7 +153,7 @@ searched for brand words only in the translated host, where "каспи" becomes
 
 ## 2026-11-27 — Gulmira (review of PR #3)
 
-**W9. The coding agent printed part of the English test set (rule 3 broken by accident).**
+**W-G1 (was W9). The coding agent printed part of the English test set (rule 3 broken by accident).**
 While reviewing PR #3, Gulmira's agent ran `git show $B:scam_detector/app.py` in zsh.
 zsh read `$B:s...` as a variable modifier, so git printed the whole commit, including the
 first ~11 lines of `data/test/messages_en.jsonl` (cut at 160 characters). Noticed in the
@@ -173,20 +173,33 @@ not an evaluation.
 Seen in the run: 3 of 4 rationales were in English although the messages were Russian and
 the prompt asks for the language of the message. Passed to Tomiris (prompt owner).
 
-**D16. The fallback error names the cause's type, never its text.**
+**D-G1 (was D16). The fallback error names the cause's type, never its text.**
 `error` is now e.g. `api_unavailable: APIConnectionError from TypeError`. The text of an
 HTTP error can contain the API key, so it is not stored. In the evaluation, rows with
 `source = rules_fallback` must be counted separately and not as agent results.
 
-**W10. The coding agent printed an API key in the chat.**
+**W-G2 (was W10). The coding agent printed an API key in the chat.**
 While checking why `.env` did not work, the agent's script printed the `SCAM_EFFORT` line,
 assuming it was harmless. The key had been pasted into that line by mistake. The key was
 never committed. Gulmira revoked it the same day and created a new one.
 Lesson: scripts that check `.env` print only yes/no, never a line of the file. The new key
 was entered in a dialog with hidden input.
 
-**W11. A local library bug looked like a network failure.**
+**W-G3 (was W11). A local library bug looked like a network failure.**
 The Anaconda base environment has Brotli 1.0.9, which is too old for `httpx2`. It raised
 `TypeError`, the SDK wrapped it in `APIConnectionError`, and the agent silently fell back
 to rules: the weak spot in D6. Noticed because `source` was `rules_fallback` and
-`llm_calls` was 0. A clean `.venv` (README, Setup) fixed it; D16 makes the cause visible.
+`llm_calls` was 0. A clean `.venv` (README, Setup) fixed it; D-G1 makes the cause visible.
+
+**D-G2. Decision numbers with an author letter; every message states its origin.**
+The same numbers were used for different entries in three branches. New entries are
+numbered D-G/D-U/D-T and W-G/W-U/W-T; colliding ones are renamed with "(was ...)".
+The `notes` of every message start with `origin: article`, `origin: agent_draft` or
+`origin: human`, so the evaluation can report accuracy per origin.
+Detectors and the link inspector are not changed using data their author has seen; this
+includes the coding agents. Gulmira's agent wrote the detectors and has seen the Russian
+scam texts, because it searched public warnings for them. It did not write them, and
+Gulmira set the labels.
+Limit: origin differs by language (Kazakh scam are agent drafts, the Russian ones so far
+are from articles) and the groups are small, so differences between them are indicative.
+Agreed by Gulmira and Ulzhan; Tomiris has not answered yet.

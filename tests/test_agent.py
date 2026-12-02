@@ -136,7 +136,7 @@ def test_api_outage_falls_back_to_rules(exc):
 
 
 def test_fallback_error_names_the_real_cause_but_not_its_text():
-    # An old Brotli library looked like a network failure (W11 in DECISIONS.md).
+    # An old Brotli library looked like a network failure (W-G3 in DECISIONS.md).
     exc = anthropic.APIConnectionError(request=REQUEST)
     exc.__cause__ = TypeError("secret text")
     v = agent(FakeClient(exc)).analyze(SCAM)
