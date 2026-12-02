@@ -168,3 +168,20 @@ The agent offered to draft the Kazakh messages. Ulzhan decided to write them her
 the agent has read the detector patterns, so its texts could unknowingly match them and
 inflate the results; and labels must come from people (CLAUDE.md rule 4). The agent only
 builds the tooling and checks the format.
+
+## 2026-12-02 — Ulzhan (evaluation runner and metrics, with Claude Code)
+
+**D16. How the metrics count edge cases.**
+`suspicious` counts as `scam` (PLAN.md). A message the system rejects (empty or too long)
+gave the user no verdict, so it is never correct and, for a scam message, it counts as a
+missed scam. Groundedness is pooled: all grounded citations / all citations over the run,
+so messages with more citations weigh more. Rules-only fallbacks are excluded from
+groundedness: `verdict.rules_only()` lists every signal as "cited", which would show 100%
+groundedness although the LLM cited nothing. Fallbacks are counted separately instead.
+
+**D17. Guards around the evaluation runner.**
+`python -m eval.run --split test` refuses to run without `--prompts-frozen`, so the test set
+is not used by accident while prompts are still being tuned. Result files and the printed
+table contain ids, labels and numbers, never the message text, so sharing results does not
+expose the test set (compare W9). Configuration errors (bad key, unknown model) stop the
+run instead of being recorded per message, as in D6.
