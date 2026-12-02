@@ -371,3 +371,11 @@ the list follows general warning vocabulary, not those texts.
   shows them apart from API failures: only API failures ask to repeat the run; refusals
   get a note to report them. For now both are still left out of the quality metrics
   (D-G1); whether refusals should rather count as "no verdict" is open for the team.
+
+**D-U7 (2026-12-02, Ulzhan). The dev/test split is made, once.**
+`python -m eval.split` on main after PR #3 (all three languages in `data/raw/`), seed 2026,
+stratified by language and label: **dev 31, test 73**, no overlap (en 8/21, kk 10/23,
+mixed 3/6, ru 10/23). Only counts were printed, no message texts. The split is fixed from
+now on: `eval.split` refuses to overwrite it, and CLAUDE.md rule 3 now covers `data/test/`
+and `data/raw/`. Test labels are checked by people before the test run (Gulmira kk,
+Ulzhan ru, en by one of them), who write their name into `checked_by`.
