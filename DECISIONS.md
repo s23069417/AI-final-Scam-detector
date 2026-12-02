@@ -154,7 +154,7 @@ agent writes from memory (like domain lists) need a human check against real sou
 
 ## 2026-11-26 — Ulzhan (labelled data, with Claude Code)
 
-**D14. One CSV format, a fixed stratified split, and checks before the split.**
+**D-U1 (was D14). One CSV format, a fixed stratified split, and checks before the split.**
 All languages use the same columns (`eval/dataset.py`, rules in `data/README.md`). Gold
 labels are only `scam` / `legitimate`; the system's `suspicious` counts as scam (PLAN.md).
 `python -m eval.split` splits 30/70 inside every (language, label) group with a fixed
@@ -163,14 +163,14 @@ seed and refuses to overwrite an existing split, so the split really is fixed on
 and counts against the plan; for the test set it only counts unchecked labels and never
 prints the test messages (CLAUDE.md rule 3).
 
-**D15. The coding agent does not write evaluation messages.**
+**D-U2 (was D15). The coding agent does not write evaluation messages.**
 The agent offered to draft the Kazakh messages. Ulzhan decided to write them herself:
 the agent has read the detector patterns, so its texts could unknowingly match them and
 inflate the results; and labels must come from people (CLAUDE.md rule 4). The agent only
 builds the tooling and checks the format.
 
-**D15 changed (2026-12-02, Ulzhan).** Ulzhan was behind the 1 Dec deadline and asked the
-agent to draft the 17 Kazakh *scam* messages after all. To limit the risk named in D15:
+**D-U2 changed (2026-12-02, Ulzhan).** Ulzhan was behind the 1 Dec deadline and asked the
+agent to draft the 17 Kazakh *scam* messages after all. To limit the risk named in D-U2:
 - each draft follows a scheme described in a public warning (police, prosecutor's office,
   banks, news), and the URL is in `source`; drafts of common schemes without one source
   are marked `own`; the texts are the agent's own wording, not copied from the articles;
