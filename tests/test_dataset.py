@@ -10,6 +10,7 @@ from eval.dataset import (
     check_rows,
     load_messages,
     luhn_ok,
+    origin_of,
     personal_data_warnings,
     read_rows,
     write_messages,
@@ -108,3 +109,18 @@ def test_personal_data_warnings():
 def test_message_fields_match_csv_columns():
     assert tuple(f.name for f in fields(Message)) == FIELDS
     assert Message("a", "kk", "scam", "fake_bank", "t", "own", "U").checked_by == ""
+
+
+@pytest.mark.parametrize(
+    "notes, origin",
+    [
+        ("origin: agent_draft; hard case", "agent_draft"),
+        ("origin: article", "article"),
+        ("  origin:human, written by Gulmira", "human"),
+        ("Draft by Claude Code", "unknown"),
+        ("origin: robot", "unknown"),
+        ("", "unknown"),
+    ],
+)
+def test_origin_of(notes, origin):
+    assert origin_of(notes) == origin

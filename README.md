@@ -58,6 +58,27 @@ They also never touch the network: `SCAM_LINKS_OFFLINE=1` is set for every test,
 link inspector then does not follow short links. Set the same variable when running the
 product to keep it fully offline.
 
+## Evaluation
+
+Labelled messages and their rules are described in [data/README.md](data/README.md).
+
+```bash
+python -m eval.check_data                       # format, personal-data warnings, counts
+python -m eval.split                            # once: data/dev (30%) and data/test (70%)
+python -m eval.run --split dev --limit 5        # quick try (calls the API, costs money)
+python -m eval.run --split dev                  # the agent on the dev set
+python -m eval.run --split test --prompts-frozen  # final run, only after the prompt freeze
+```
+
+Baselines (PLAN.md): the same command with `--system keywords` (scam if any typical scam
+word appears; no API, free) or `--system llm_only` (the agent's model, one request, no
+tools, no safety floor). Run all three on the same split to fill the results table.
+
+`eval.run` prints accuracy, missed-scam rate, false-alarm rate and groundedness (overall and
+per language), plus rejected messages, rules-only fallbacks, LLM calls, time and tokens per
+message. Per-message results go to `eval/results/*.jsonl` (git-ignored); they contain ids
+and labels, never the message text. `suspicious` counts as `scam`, as in PLAN.md.
+
 ## Project layout
 
 ```
@@ -71,6 +92,14 @@ scam_detector/
   verdict.py         safety floor and grounded citations
   prompts.py         system prompt (draft)
   __main__.py        command line
+eval/
+  dataset.py         CSV format of the labelled messages and its checks
+  check_data.py      python -m eval.check_data
+  split.py           fixed, stratified dev/test split
+  metrics.py         accuracy, missed scams, false alarms, groundedness, cost
+  run.py             python -m eval.run: run a system over dev or test
+  baselines.py       keyword baseline and LLM-only baseline
+data/                labelled messages (rules in data/README.md)
 tests/               pytest tests and the fake client
 ```
 

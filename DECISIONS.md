@@ -319,3 +319,55 @@ The split had not been run yet, so CLAUDE.md rule 3 did not cover `data/raw/` at
 but some of these messages may become test messages. Detectors and prompts are not changed
 using them (D-G2).
 Lesson: submit reviews by hand, or from a page that does not show data files.
+
+## 2026-12-02 — Ulzhan (evaluation runner and metrics, with Claude Code)
+
+**D-U3 (was D16). How the metrics count edge cases.**
+`suspicious` counts as `scam` (PLAN.md). A message the system rejects (empty or too long)
+gave the user no verdict, so it is never correct and, for a scam message, it counts as a
+missed scam. Groundedness is pooled: all grounded citations / all citations over the run,
+so messages with more citations weigh more. Rules-only fallbacks are excluded from
+groundedness: `verdict.rules_only()` lists every signal as "cited", which would show 100%
+groundedness although the LLM cited nothing. Fallbacks are counted separately instead.
+
+**D-U4 (was D17). Guards around the evaluation runner.**
+`python -m eval.run --split test` refuses to run without `--prompts-frozen`, so the test set
+is not used by accident while prompts are still being tuned. Result files and the printed
+table contain ids, labels and numbers, never the message text, so sharing results does not
+expose the test set (compare Gulmira's entry on the English test set printed by her agent). Configuration errors (bad key, unknown model) stop the
+run instead of being recorded per message, as in D6.
+
+**D-U5 (2026-12-02, Ulzhan). The two baselines, written once and not tuned.**
+`keywords`: "scam" if the message contains any word from a fixed list of typical scam
+words (codes, cards, transfers, prizes, blocking, urgency, links) in Russian, Kazakh and
+English; no negation and no context, so a real bank SMS "Код 4821. Никому не сообщайте"
+counts as scam on purpose. `llm_only`: the agent's model and effort, one request with
+the same label definitions as the agent's prompt, no tools and no safety floor; the
+answer is constrained by structured output (JSON schema with the three labels), so no
+free-text parsing. Outages are recorded as "rejected" with `error`; configuration errors
+stop the run (as in D6). Neither the keyword list nor the baseline prompt may be changed
+after the first results are seen; otherwise the comparison would be tuned. Caveat: the
+agent that wrote the keyword list had also drafted the Kazakh messages (D-U2), although
+the list follows general warning vocabulary, not those texts.
+
+**D-U6 (2026-12-02, Ulzhan, after Gulmira's review of PR #9). Fair comparison of systems.**
+- Rows without an LLM answer (the agent's `rules_fallback`, or `llm_only` with no usable
+  answer: API down, refusal, bad output) are left out of accuracy, missed-scam rate,
+  false-alarm rate and groundedness for every system, and counted as `no_llm_answer`
+  (as D-G1 asks). Cost and time still count them. If there are any, `eval.run` prints a
+  warning: the run is repeated before systems are compared, so all three are measured
+  on the same messages. Empty or too long input stays "rejected": that is the product's
+  own rule and the same for every system.
+- `llm_only` no longer stores the model's rationale in the results: it can retell the
+  message, and result files must not reveal test messages (D-U4).
+- Every result has `origin` (article / agent_draft / human) from the `notes`, and the
+  table shows one row per origin (D-G2). Indicative only (see D-U2 follow-up).
+- For the report: the baseline prompt copies the label definitions of the agent's prompt
+  `v0-draft`. If the agent runs with a later prompt version, part of the difference
+  between `agent` and `llm_only` comes from the prompt, not from the tools. The table
+  printed by `eval.run` has a line "model / prompt version" taken from the results, so
+  every run shows which prompt produced it.
+- Refusals are the model's behaviour, not a failure (Gulmira's second review). The table
+  shows them apart from API failures: only API failures ask to repeat the run; refusals
+  get a note to report them. For now both are still left out of the quality metrics
+  (D-G1); whether refusals should rather count as "no verdict" is open for the team.

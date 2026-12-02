@@ -97,6 +97,17 @@ def write_messages(path: Path, messages: list[Message]) -> None:
 
 # --------------------------------------------------------------------- checks
 
+# Where the text comes from, written at the start of `notes` (D-G2).
+ORIGINS = ("article", "agent_draft", "human")
+_ORIGIN = re.compile(r"^\s*origin:\s*(\w+)")
+
+
+def origin_of(notes: str) -> str:
+    """"article", "agent_draft" or "human" from the notes; "unknown" if not stated."""
+    match = _ORIGIN.match(notes or "")
+    return match.group(1) if match and match.group(1) in ORIGINS else "unknown"
+
+
 # Rule 5 of CLAUDE.md: no real personal data. We cannot know whether a number is
 # real, so these only produce warnings for a person to look at.
 PHONE = re.compile(r"(?:\+7|\b8)[\s(-]*7\d\d[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}\b")
