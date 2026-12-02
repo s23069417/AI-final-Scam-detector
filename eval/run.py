@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from eval.baselines import keywords_system, llm_only_system
-from eval.dataset import Message, load_messages
+from eval.dataset import Message, load_messages, origin_of
 from eval.metrics import format_table
 from eval.split import DATA_DIR
 
@@ -100,6 +100,7 @@ def run_messages(
             "id": message.id,
             "lang": message.lang,
             "category": message.category,
+            "origin": origin_of(message.notes),  # article / agent_draft / human (D-G2)
             "gold": message.label,
             **prediction,
             "seconds": round(time.monotonic() - started, 3),

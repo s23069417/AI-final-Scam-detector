@@ -137,3 +137,13 @@ def test_keyword_baseline_runs_from_the_command_line(data_dir, tmp_path, capsys)
 
 def test_all_three_systems_are_registered():
     assert set(run.SYSTEMS) == {"agent", "keywords", "llm_only"}
+
+
+def test_results_record_the_origin_of_each_message():
+    messages = [
+        Message("ru-001", "ru", "scam", "fake_bank", "Код?", "url", "G", notes="origin: article"),
+        Message("kk-001", "kk", "scam", "fake_bank", "Код?", "own", "U", notes="origin: agent_draft; x"),
+        Message("en-001", "en", "scam", "fake_bank", "Code?", "own", "T"),
+    ]
+    results = run_messages(messages, lambda text: {"label": "scam"})
+    assert [r["origin"] for r in results] == ["article", "agent_draft", "unknown"]
