@@ -202,4 +202,8 @@ scam texts, because it searched public warnings for them. It did not write them,
 Gulmira set the labels.
 Limit: origin differs by language (Kazakh scam are agent drafts, the Russian ones so far
 are from articles) and the groups are small, so differences between them are indicative.
+Update, same day: 11 of the 16 legitimate Russian messages are drafts by Gulmira's agent
+(`origin: agent_draft`), and it edited the wording of some others (see `notes`). Gulmira
+checked and labelled them. The agent also wrote the detectors, so these messages may be
+too easy for them and the Russian false-alarm rate may be too low.
 Agreed by Gulmira and Ulzhan; Tomiris has not answered yet.
