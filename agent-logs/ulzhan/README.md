@@ -20,3 +20,11 @@ Removed: tool output, hidden agent reasoning, screenshots (shown as *[screenshot
 the app inserts (system reminders, CLAUDE.md, skill instructions), e-mail addresses, local
 paths and the course registration sheet link. The only phone numbers are the invented
 `+7 700 000 00 0x` from the Kazakh drafts.
+
+**Labelled messages are removed.** Most of `data/raw/` becomes the test set, so every line
+that shares a 20-character piece with a message in `data/raw/kk.csv` or `data/raw/ru.csv`
+is replaced by `[message removed]` (49 lines; after Gulmira's review of PR #7). The longest
+piece of any labelled message left in the logs is 20 characters (common phrases such as
+"карта заблокирована"). Command used:
+
+    python agent-logs/ulzhan/extract_log.py <export>.jsonl agent-logs/ulzhan data/raw/kk.csv data/raw/ru.csv

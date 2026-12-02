@@ -2,13 +2,14 @@
 
 Owner: Ulzhan. Usage:
 
-    python agent-logs/ulzhan/extract_log.py <session>.jsonl agent-logs/ulzhan
+    python agent-logs/ulzhan/extract_log.py <session>.jsonl agent-logs/ulzhan data/raw/*.csv
 
 Kept: user messages, the agent's replies, and one line per tool call (tool name,
 its short description, the command cut to 300 characters).
 Removed: tool output, hidden agent reasoning, screenshots (replaced by a note),
 text the app inserts (system reminders, CLAUDE.md, skill instructions), e-mail
-addresses, local paths and the course registration sheet link.
+addresses, local paths, the course registration sheet link, and every line that
+contains a piece of a labelled message from the given data files.
 
 Tool output is left out on purpose: it is long, and it can contain data that must
 not be published (compare Gulmira's W9 about the test set).
@@ -130,7 +131,48 @@ def render(export: str) -> list[tuple[str, str]]:
     return rendered
 
 
-def main(export: str, out_dir: str) -> None:
+REMOVED = "[message removed]"
+WINDOW = 20  # characters; a shared piece this long counts as a copy of the message
+
+
+def load_data_texts(csv_paths: list[str]) -> list[str]:
+    """The message texts of the labelled data files (data/raw/*.csv)."""
+    import csv
+
+    texts = []
+    for path in csv_paths:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            texts += [row["text"].strip() for row in csv.DictReader(f) if row.get("text")]
+    return texts
+
+
+def redact_data_messages(markdown: str, texts: list[str]) -> tuple[str, int]:
+    """Replace every line that contains a piece of a labelled message.
+
+    Most of the data becomes the test set, and the logs are public, so no part of
+    a labelled message may stay in them (Gulmira's review of PR #7). A line is
+    removed when it shares any WINDOW-character piece with a message; this also
+    catches messages that are quoted, numbered or cut in a command.
+    """
+    pieces = {
+        text[i:i + WINDOW]
+        for text in texts
+        for i in range(0, max(1, len(text) - WINDOW + 1), 5)
+        if len(text) >= WINDOW
+    } | {text for text in texts if len(text) < WINDOW}
+    lines, removed = [], 0
+    for line in markdown.split("\n"):
+        if any(piece in line for piece in pieces):
+            prefix = re.match(r"\s*(?:>\s*)?(?:\d+\.\s*)?", line).group()
+            lines.append(prefix + REMOVED)
+            removed += 1
+        else:
+            lines.append(line)
+    return "\n".join(lines), removed
+
+
+def main(export: str, out_dir: str, data_files: list[str]) -> None:
+    texts = load_data_texts(data_files)
     rendered = render(export)
     starts = []
     for _, _, marker in PARTS:
@@ -145,13 +187,15 @@ def main(export: str, out_dir: str) -> None:
 
     for (filename, title, _), start, end in zip(PARTS, starts, starts[1:]):
         body = "\n\n".join(md for _, md in rendered[start:end])
+        body, removed = redact_data_messages(body, texts)
         header = (
             f"# Ulzhan's agent log: {title}\n\n"
             "Extract of one Claude Code session (see README.md in this folder).\n\n"
         )
         (Path(out_dir) / filename).write_text(header + body + "\n", encoding="utf-8")
-        print(f"{filename}: {end - start} entries")
+        print(f"{filename}: {end - start} entries, {removed} lines with data messages removed")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    # extract_log.py <session>.jsonl <out dir> [data/raw/kk.csv data/raw/ru.csv ...]
+    main(sys.argv[1], sys.argv[2], sys.argv[3:])

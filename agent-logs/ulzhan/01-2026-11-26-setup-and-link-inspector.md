@@ -980,7 +980,7 @@ $r = .\.venv\Scripts\python.exe -c "import sys; print(sys.stdout.encoding); prin
 - ⚠️ **В PR #1 нет исправлений после вашего ревью.** Четыре коммита (`f94960a`, `86fa5c9`, `916fc38`, `ff611d9`) лежат только в ветке `gulmira/kk-review-fixes`. Я проверила на коде PR #1:
   - «Әжем ауырып қалды, жедел жәрдем шақырдық.» даёт ложную тревогу `urgency_time_pressure`;
   - «Кодты атаңыз.» не даёт `code_request`, то есть мошенничество пропущено;
-  - «Сіздің атыңызға несие рәсімделуде.» не даёт `urgency_threat`, тоже пропуск.
+  [message removed]
 
   Если Гульмира сольёт PR #1 как есть, эти ошибки попадут в `main`. Исправить это просто: `kk-review-fixes` целиком продолжает `agent-core`, поэтому Гульмире хватит одной команды.
 
@@ -995,7 +995,7 @@ Looks good: the shared Signal/Tool contract, the safety floor that can only rais
 **Before you merge, please include the fixes from my review.** They are only on `gulmira/kk-review-fixes` (f94960a, 86fa5c9, 916fc38, ff611d9), not in this PR. On `agent-core` I can still reproduce:
 - "Әжем ауырып қалды, жедел жәрдем шақырдық." → `urgency_time_pressure` (false alarm)
 - "Кодты атаңыз." → no `code_request` (missed scam)
-- "Сіздің атыңызға несие рәсімделуде." → no `urgency_threat` (missed)
+[message removed]
 
 `kk-review-fixes` is strictly ahead of `agent-core`, so a fast-forward is enough:
 `git push origin gulmira/kk-review-fixes:gulmira/agent-core`
@@ -1288,7 +1288,7 @@ Looks good: the shared Signal/Tool contract, the safety floor that can only rais
 **Before you merge, please include the fixes from my review.** They are only on `gulmira/kk-review-fixes` (f94960a, 86fa5c9, 916fc38, ff611d9), not in this PR. On `agent-core` I can still reproduce:
 - "Әжем ауырып қалды, жедел жәрдем шақырдық." → `urgency_time_pressure` (false alarm)
 - "Кодты атаңыз." → no `code_request` (missed scam)
-- "Сіздің атыңызға несие рәсімделуде." → no `urgency_threat` (missed)
+[message removed]
 
 `kk-review-fixes` is strictly ahead of `agent-core`, so a fast-forward is enough:
 `git push origin gulmira/kk-review-fixes:gulmira/agent-core`
@@ -1398,7 +1398,7 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Env
 Checked the 4 fix commits (f94960a, 86fa5c9, 916fc38, ff611d9) with Claude Code.
 
 - `gulmira/agent-core` now equals `kk-review-fixes` (ff611d9); `python -m pytest -q`: 114 passed.
-- All my review phrases now work: "жедел жәрдем" no longer fires; "Кодты атаңыз", "Карточкаңыздың үш санын жіберіңіз", "5000 тенге төлеу керек", "Картаңыз блокталады", "Тек бүгін", "атыңызға несие рәсімделуде" are detected; "Кодты ешкімге айтпаңыз" still gives no signal.
+[message removed]
 - `rule_floor` ignoring `low` signals is right: my `risky_tld` signal in PR #2 relies on it.
 
 Minor, no change needed: "атаңыз" also means "your grandfather", but the pattern needs a code word before it, so a false alarm is unlikely.
