@@ -181,7 +181,7 @@ HTTP error can contain the API key, so it is not stored. In the evaluation, rows
 **W10. The coding agent printed an API key in the chat.**
 While checking why `.env` did not work, the agent's script printed the `SCAM_EFFORT` line,
 assuming it was harmless. The key had been pasted into that line by mistake. The key was
-never committed. It has to be revoked; a new one was created.
+never committed. Gulmira revoked it the same day and created a new one.
 Lesson: scripts that check `.env` print only yes/no, never a line of the file. The new key
 was entered in a dialog with hidden input.
 
