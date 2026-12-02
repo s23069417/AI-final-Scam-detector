@@ -73,6 +73,15 @@ def compute(results: Iterable[dict[str, Any]]) -> dict[str, Any]:
         # Pooled over all messages: of all signal ids the LLM cited, how many a tool found.
         "groundedness": _share(grounded, cited),
         "rejected": sum(r["label"] == "rejected" for r in results),
+        # Why rows had no LLM answer: an API failure (repeat the run) or a refusal of
+        # the model (its own behaviour; report it, PR #9 review).
+        "api_unavailable": sum(str(r.get("error") or "").startswith("api_unavailable") for r in every),
+        "refusals": sum(str(r.get("error") or "") == "llm_stopped: refusal" for r in every),
+        # Which model and prompt produced the numbers (D-U6); keywords has neither.
+        "prompt_versions": sorted(
+            {f"{r['model']} / {r['prompt_version']}" for r in every
+             if r.get("model") and r.get("prompt_version")}
+        ),
         # Cost and time: every row, also the ones without an LLM answer.
         "llm_calls_per_message": _share(sum(r.get("llm_calls", 0) for r in every), n_all),
         "seconds_per_message": _share(sum(r.get("seconds", 0.0) for r in every), n_all),
@@ -121,14 +130,21 @@ def format_table(results: list[dict[str, Any]]) -> str:
         )
     m = rows[0][1]
     lines.append(
-        f"\nrejected: {m['rejected']}, no LLM answer (left out): {m['no_llm_answer']}, "
+        f"\nrejected: {m['rejected']}, no LLM answer (left out): {m['no_llm_answer']} "
+        f"(API unavailable {m['api_unavailable']}, model refusals {m['refusals']}), "
         f"LLM calls/message: {m['llm_calls_per_message'] or 0:.2f}, "
         f"seconds/message: {m['seconds_per_message'] or 0:.2f}, "
         f"tokens in/out: {m['input_tokens']}/{m['output_tokens']}"
     )
-    if m["no_llm_answer"]:
+    lines.append("model / prompt version: " + (", ".join(m["prompt_versions"]) or "—"))
+    if m["api_unavailable"]:
         lines.append(
-            f"WARNING: {m['no_llm_answer']} of {m['messages_total']} messages got no LLM answer "
-            "and are left out. Repeat the run before comparing systems (D-U6)."
+            f"WARNING: {m['api_unavailable']} of {m['messages_total']} messages hit an API "
+            "failure. Repeat the run before comparing systems (D-U6)."
+        )
+    if m["refusals"]:
+        lines.append(
+            f"NOTE: the model refused {m['refusals']} messages. That is model behaviour, "
+            "not a failure: repeating will not change it; report it."
         )
     return "\n".join(lines)

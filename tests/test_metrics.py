@@ -133,8 +133,33 @@ def test_table_shows_origins_and_warns_about_missing_answers():
     table = format_table(
         [
             result("scam", "scam", origin="human"),
-            result("scam", "scam", origin="human", source="rules_fallback"),
+            result("scam", "scam", origin="human", source="rules_fallback",
+                   error="api_unavailable: APIConnectionError"),
         ]
     )
     assert any(line.startswith("origin:human") for line in table.splitlines())
-    assert "WARNING: 1 of 2 messages got no LLM answer" in table
+    assert "WARNING: 1 of 2 messages hit an API failure" in table
+
+
+def test_api_failures_and_refusals_are_counted_separately():
+    results = [
+        result("scam", "scam", source="agent", model="m", prompt_version="v1"),
+        result("scam", "scam", source="rules_fallback", error="api_unavailable: APIConnectionError"),
+        result("scam", "scam", source="rules_fallback", error="llm_stopped: refusal"),
+        result("legitimate", "rejected", source="llm_only", error="llm_stopped: refusal",
+               model="m", prompt_version="baseline-v1"),
+    ]
+    m = compute(results)
+    assert (m["no_llm_answer"], m["api_unavailable"], m["refusals"]) == (3, 1, 2)
+    assert m["prompt_versions"] == ["m / baseline-v1", "m / v1"]
+    table = format_table(results)
+    assert "API unavailable 1, model refusals 2" in table
+    assert "model / prompt version: m / baseline-v1, m / v1" in table
+    assert "WARNING: 1 of 4 messages hit an API failure" in table
+    assert "NOTE: the model refused 2 messages" in table
+
+
+def test_keyword_table_has_no_prompt_version():
+    table = format_table([result("scam", "scam", source="keywords")])
+    assert "model / prompt version: —" in table
+    assert "WARNING" not in table and "NOTE" not in table
