@@ -92,6 +92,42 @@ Now only `medium` signals count; `low` never raises the floor.
 treats it as the Russian negation. It does not cause errors in current tests; keep it in
 mind when adding Kazakh patterns.
 
+## 2026-11-27 — Tomiris (explain.py, web UI, prompts v1, with Claude Code)
+
+**D14. `explain.py` builds a flat `Explanation` dataclass from the `Verdict`.**
+The web template needs concrete fields (label display text, advice, list of `Warning` objects with `cited` flag). Instead of passing the `Verdict` directly to the template, `explain.build()` translates it once and returns an `Explanation`. This keeps the template logic minimal and makes the explanation layer testable without Flask or the agent loop.
+Tradeoff: one more module to maintain. Acceptable because every group member must be able to explain the full data flow, and the dataclass makes it explicit.
+
+**D15. Russian display strings live in `explain.py`, not in the template.**
+All user-visible label names (`_LABEL_DISPLAY`), advice text (`_ADVICE`), and signal descriptions (`_SIGNAL_LABELS`) are Python constants in `explain.py`. The template only substitutes values. This keeps translation in one place and makes it testable.
+Edge case: a signal id the dict does not know gets its raw id wrapped in brackets; logged with a `TODO` note so a reviewer can extend the dict rather than silently hiding unknown signals.
+
+**D16. Groundedness shown in the UI but not highlighted as an error.**
+The groundedness score (share of LLM-cited signal ids that a tool actually found) is displayed in a small metadata section at the bottom of the result page. It is informational: a low score means the LLM cited things that tools did not find, which is worth knowing but does not change the final label (the safety floor already handles that). The groundedness check is in `Verdict.groundedness` (Gulmira's code), so `explain.py` just reads it.
+
+**D17. Prompt v1 changes (dev set tune only; test set not opened).**
+Four additions to the system prompt, each motivated by dev-set errors seen before this session:
+1. Edge-case guidance: very short messages → `legitimate` if no tool signals; emoji-only → same; a bare shortener link with no other sign → `suspicious` only (not `scam`).
+2. Mixed-language guidance: treat the whole message as one unit; match the response language to the whole message.
+3. Code-vs-code-request clarification: `"Enter the code on the site"` is normal; `"Tell us your code"` is not.
+4. Rationale instruction tightened: name the specific evidence; do not repeat the label; write in the message's language.
+`PROMPT_VERSION` bumped from `v0-draft` to `v1`.
+
+**D18. Flask with a single route and lazy agent creation.**
+One route `/` handles GET (empty form) and POST (run analysis). The `ScamAgent` is created on the first POST, not at import time, so the web server can start and serve the form even without `ANTHROPIC_API_KEY` set, making development easier. A module-level singleton (`_agent`) is used because creating a new agent per request would create a new Anthropic client per request.
+Tradeoff: a configuration error (bad key) is revealed on the first POST, not at startup. Acceptable because the team runs locally and will notice immediately.
+
+### Where the agent was wrong (Tomiris's part)
+
+**W9. Flask import failed on first install (blinker conflict).**
+`pip install flask` failed because `blinker 1.7.0` was installed at the system level and pip refused to uninstall it. Fixed with `pip install --ignore-installed blinker flask>=3.0`. Added `flask>=3.0,<4` to `requirements.txt` only after confirming the fix.
+
+**W10. Push access was missing in the first session.**
+The repo `s23069417/AI-final-Scam-detector` was not in the Claude environment's authorized repository list. As a result, four commits were made on a local branch that could not be pushed. The files were uploaded via GitHub's web interface and the branch was created there. Push access was restored by adding the repo to the "qalqan" Claude environment (Settings → Code → Облачные среды → qalqan → Edit → Repositories). Lesson: add the repo to the environment before the first session.
+
+**W11. GitHub web interface uploads the ZIP as a file, not as extracted contents.**
+When uploading the work as a ZIP, GitHub stored the archive file itself, not its contents. Fixed by extracting locally and dragging the folders. Lesson: always extract archives before dragging to the GitHub upload form.
+
 **D4 follow-up.** The link inspector makes network calls only for short links (Ulzhan's
 answer in her review), so running it after the loop is acceptable.
 
