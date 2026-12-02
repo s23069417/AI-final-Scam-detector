@@ -116,15 +116,6 @@ even by accident. We will also use it to compare online and offline evaluation r
 `scam_detector/tools/official_domains.txt`, one per line, so a non-programmer can check
 and edit it. A missing official domain causes false alarms; a wrong one lets fakes through.
 
-**W8. Two official domains were guessed wrong (caught by checking the list by hand).**
-The agent wrote `fortebank.com` and `otbasybank.kz` as the main sites. Checked on
-2026-11-26: ForteBank's main site is `forte.kz` (`fortebank.com` is only its e-mail
-domain), and Otbasy bank's main site is `hcsbk.kz` (`otbasybank.kz` is its Baspana Market
-portal). A real SMS with `bank.forte.kz` would have been flagged as a look-alike (the
-brand word "forte" in a non-official domain) — a false alarm; `hcsbk.kz` was simply not
-recognised as official. Both main domains added and covered by tests. Lesson: facts the
-agent writes from memory (like domain lists) need a human check against real sources.
-
 **D13. Three look-alike tricks, and their limits.**
 1) Cyrillic letters that look Latin ("kаspi.kz"); 2) a bank name inside another domain
 ("kaspi-bonus.kz", "kaspi.kz.secure-login.top"); 3) a one- or two-letter typo of an
@@ -150,6 +141,63 @@ and adding `links.py` (with `TOOL`) last, so every commit keeps the tests green.
 To catch "kаspi.kz", the host is translated to Latin look-alikes first. The agent then
 searched for brand words only in the translated host, where "каспи" becomes "kacпи", so
 "каспи-бонус.kz" was not flagged. Fixed: brand words are searched in both spellings.
+
+**W8. Two official domains were guessed wrong (caught by checking the list by hand).**
+The agent wrote `fortebank.com` and `otbasybank.kz` as the main sites. Checked on
+2026-11-26: ForteBank's main site is `forte.kz` (`fortebank.com` is only its e-mail
+domain), and Otbasy bank's main site is `hcsbk.kz` (`otbasybank.kz` is its Baspana Market
+portal). A real SMS with `bank.forte.kz` would have been flagged as a look-alike (the
+brand word "forte" in a non-official domain) — a false alarm; `hcsbk.kz` was simply not
+recognised as official. Both main domains added and covered by tests. Lesson: facts the
+agent writes from memory (like domain lists) need a human check against real sources.
+(The agent first inserted this entry in the wrong place, between D12 and D13; moved here.)
+
+## 2026-11-26 — Ulzhan (labelled data, with Claude Code)
+
+**D-U1 (was D14). One CSV format, a fixed stratified split, and checks before the split.**
+All languages use the same columns (`eval/dataset.py`, rules in `data/README.md`). Gold
+labels are only `scam` / `legitimate`; the system's `suspicious` counts as scam (PLAN.md).
+`python -m eval.split` splits 30/70 inside every (language, label) group with a fixed
+seed and refuses to overwrite an existing split, so the split really is fixed once.
+`python -m eval.check_data` reports format errors, possible real phone or card numbers,
+and counts against the plan; for the test set it only counts unchecked labels and never
+prints the test messages (CLAUDE.md rule 3).
+
+**D-U2 (was D15). The coding agent does not write evaluation messages.**
+The agent offered to draft the Kazakh messages. Ulzhan decided to write them herself:
+the agent has read the detector patterns, so its texts could unknowingly match them and
+inflate the results; and labels must come from people (CLAUDE.md rule 4). The agent only
+builds the tooling and checks the format.
+
+**D-U2 changed (2026-12-02, Ulzhan).** Ulzhan was behind the 1 Dec deadline and asked the
+agent to draft the 17 Kazakh *scam* messages after all. To limit the risk named in D-U2:
+- each draft follows a scheme described in a public warning (police, prosecutor's office,
+  banks, news), and the URL is in `source`; drafts of common schemes without one source
+  are marked `own`; the texts are the agent's own wording, not copied from the articles;
+- the agent left `label` and `labelled_by` empty, so `check_data` fails until Ulzhan has
+  read every message, fixed the Kazakh and set the label herself;
+- `notes` says "Draft by Claude Code" on every such row, so the evaluation can report
+  results for agent-drafted and human-written messages separately.
+Remaining risk: the agent had read the detector patterns before drafting. Later the same
+day Ulzhan also asked the agent to draft the 16 legitimate Kazakh messages, with the same
+safeguards (empty labels, "Draft by Claude Code" in `notes`). Four of them are hard cases
+on purpose (marked "Hard case" in `notes`): legitimate messages with "шұғыл", "тек бүгін",
+a request to pay a share for a gift, and a real bank payment reminder, to measure false
+alarms. So all 33 Kazakh texts are agent drafts; Ulzhan's part is the Kazakh wording and
+every label.
+
+**D-U2 follow-up (2026-12-02, after Gulmira's review of PR #6).**
+- Every Kazakh row's `notes` now starts with `origin: agent_draft` (the origin rule D-G2);
+  labels and texts were not changed.
+- All 33 Kazakh texts are agent drafts, the legitimate ones too. The agent wrote the
+  legitimate messages knowing the detector patterns, so most of them may be easier than
+  real legitimate messages; only four are deliberate hard cases. The report must say that
+  the Kazakh **false-alarm rate may be too low** (too optimistic), and results per origin
+  are indicative only.
+- CLAUDE.md rule 3 now also covers `data/raw/` after the split, because the raw files
+  hold the test messages too (Gulmira's proposal).
+- The three phone numbers `check_data` flags in kk.csv (`+7 700 000 00 00/01/02`) are
+  invented.
 
 ## 2026-11-27 — Gulmira (review of PR #3)
 
