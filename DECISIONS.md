@@ -241,3 +241,20 @@ stop the run (as in D6). Neither the keyword list nor the baseline prompt may be
 after the first results are seen; otherwise the comparison would be tuned. Caveat: the
 agent that wrote the keyword list had also drafted the Kazakh messages (D-U2), although
 the list follows general warning vocabulary, not those texts.
+
+**D-U6 (2026-12-02, Ulzhan, after Gulmira's review of PR #9). Fair comparison of systems.**
+- Rows without an LLM answer (the agent's `rules_fallback`, or `llm_only` with no usable
+  answer: API down, refusal, bad output) are left out of accuracy, missed-scam rate,
+  false-alarm rate and groundedness for every system, and counted as `no_llm_answer`
+  (as D-G1 asks). Cost and time still count them. If there are any, `eval.run` prints a
+  warning: the run is repeated before systems are compared, so all three are measured
+  on the same messages. Empty or too long input stays "rejected": that is the product's
+  own rule and the same for every system.
+- `llm_only` no longer stores the model's rationale in the results: it can retell the
+  message, and result files must not reveal test messages (D-U4).
+- Every result has `origin` (article / agent_draft / human) from the `notes`, and the
+  table shows one row per origin (D-G2). Indicative only (see D-U2 follow-up).
+- For the report: the baseline prompt copies the label definitions of the agent's prompt
+  `v0-draft`. If the agent runs with a later prompt version, part of the difference
+  between `agent` and `llm_only` comes from the prompt, not from the tools. The results
+  table states both prompt versions.
