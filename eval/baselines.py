@@ -160,7 +160,8 @@ def llm_only_system(
             return {**base, "label": "rejected", "error": "bad_output"}
         if answer.get("label") not in ("legitimate", "suspicious", "scam"):
             return {**base, "label": "rejected", "error": "bad_output"}
-        return {**base, "label": answer["label"], "error": None,
-                "rationale": answer.get("rationale", "")}
+        # The rationale is not kept: it can retell the message, and result files
+        # must never reveal test messages (D-U4).
+        return {**base, "label": answer["label"], "error": None}
 
     return predict

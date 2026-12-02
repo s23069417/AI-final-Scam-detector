@@ -111,3 +111,11 @@ def test_llm_only_same_input_rules_as_agent():
     assert predict("")["label"] == "rejected"
     assert predict("x" * 5001)["label"] == "rejected"
     assert client.calls == []  # no API call for rejected input
+
+
+def test_llm_only_does_not_keep_the_rationale():
+    # The rationale can retell a test message, so results must not contain it (PR #9 review).
+    _, predict = baseline(answer("scam", "Здесь пересказ сообщения: продиктуйте код"))
+    p = predict("текст")
+    assert "rationale" not in p
+    assert "пересказ" not in json.dumps(p, ensure_ascii=False)
