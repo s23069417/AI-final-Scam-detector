@@ -175,7 +175,7 @@ class ScamAgent:
                     output_config={"effort": self.effort},
                 )
             except (anthropic.APIConnectionError, anthropic.RateLimitError) as exc:
-                return None, f"api_unavailable: {type(exc).__name__}"
+                return None, f"api_unavailable: {_error_name(exc)}"
             except anthropic.APIStatusError as exc:
                 if exc.status_code >= 500:
                     return None, f"api_unavailable: HTTP {exc.status_code}"
@@ -250,6 +250,19 @@ class ScamAgent:
         # If the LLM calls the same tool twice, keep the latest result.
         signals[name] = list(found)
         return signals[name]
+
+
+def _error_name(exc: Exception) -> str:
+    """The error type plus the type that caused it, e.g. "APIConnectionError from TypeError".
+
+    The SDK wraps local bugs (such as an old library) in APIConnectionError too, so the
+    cause shows whether the network really failed. Only type names are kept: the text
+    of an HTTP error can contain the API key.
+    """
+    name = type(exc).__name__
+    if exc.__cause__ is not None:
+        name += f" from {type(exc.__cause__).__name__}"
+    return name
 
 
 def _tool_result(tool_use_id: str, content: str, *, is_error: bool = False) -> dict:
