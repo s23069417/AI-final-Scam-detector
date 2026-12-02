@@ -168,3 +168,15 @@ The agent offered to draft the Kazakh messages. Ulzhan decided to write them her
 the agent has read the detector patterns, so its texts could unknowingly match them and
 inflate the results; and labels must come from people (CLAUDE.md rule 4). The agent only
 builds the tooling and checks the format.
+
+**D15 changed (2026-12-02, Ulzhan).** Ulzhan was behind the 1 Dec deadline and asked the
+agent to draft the 17 Kazakh *scam* messages after all. To limit the risk named in D15:
+- each draft follows a scheme described in a public warning (police, prosecutor's office,
+  banks, news), and the URL is in `source`; drafts of common schemes without one source
+  are marked `own`; the texts are the agent's own wording, not copied from the articles;
+- the agent left `label` and `labelled_by` empty, so `check_data` fails until Ulzhan has
+  read every message, fixed the Kazakh and set the label herself;
+- `notes` says "Draft by Claude Code" on every such row, so the evaluation can report
+  results for agent-drafted and human-written messages separately.
+Remaining risk: the agent had read the detector patterns before drafting. The 16
+legitimate Kazakh messages are still written by Ulzhan.
