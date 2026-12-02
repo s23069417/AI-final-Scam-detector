@@ -372,6 +372,44 @@ the list follows general warning vocabulary, not those texts.
   get a note to report them. For now both are still left out of the quality metrics
   (D-G1); whether refusals should rather count as "no verdict" is open for the team.
 
+**D-U7 (2026-12-02, Ulzhan). The dev/test split is made, once.**
+`python -m eval.split` on main after PR #3 (all three languages in `data/raw/`), seed 2026,
+stratified by language and label: **dev 31, test 73**, no overlap (en 8/21, kk 10/23,
+mixed 3/6, ru 10/23). Only counts were printed, no message texts. The split is fixed from
+now on: `eval.split` refuses to overwrite it, and CLAUDE.md rule 3 now covers `data/test/`
+and `data/raw/`. Test labels are checked by people before the test run (Gulmira kk,
+Ulzhan ru, en by one of them), who write their name into `checked_by`.
+
+**D-U8 (2026-12-02, Ulzhan). First run on the dev set: results and what they mean.**
+All three systems on dev (31 messages), `--offline` (the short links in our data are
+invented, so following them would only make runs differ), model `claude-haiku-5-5`,
+Ulzhan's own API key. Cost of both paid runs together: about $0.02.
+The three result files are committed (`eval/results/*-dev-20261202-*.jsonl`, added with
+`git add -f` because results are git-ignored by default): ids, labels and numbers only;
+checked that no field is longer than 40 characters and no message text is in them.
+
+| system | prompt | accuracy | missed scams | false alarms | LLM calls / msg | s / msg |
+|---|---|---|---|---|---|---|
+| keywords | — | 71.0% | 20.0% | 37.5% | 0 | 0 |
+| llm_only | baseline-v1 | 96.8% | 0.0% | 6.2% | 1 | 2.1 |
+| agent | v1 | 93.5% | 6.7% | 6.2% | 2 | 4.4 |
+
+No API failures, no refusals, no rules-only fallbacks. Agent groundedness 100%.
+- On dev the agent is **not better** than the same model without tools; it costs about six
+  times more tokens. With 31 messages the difference is one message, so this is not a
+  conclusion yet, but we report it honestly.
+- The agent's two errors (ids only): `kk-025`, a legitimate personal message with a
+  time-pressure word (one of the deliberate hard cases, D-U2): the urgency signal led to
+  "suspicious". `ru-003`, a scam quoted from an article in which no tool found anything:
+  the agent said "legitimate" while llm_only caught it. Possible reason, to check on dev
+  while tuning the prompt: when the tools return no signals, the model trusts that too much.
+- keywords fails as designed on Kazakh (80% false alarms): real bank SMS also contain
+  "код" and "карта".
+- The agent ran with prompt v1 and llm_only with baseline-v1 (copied from v0-draft), so
+  part of the difference may come from the prompt (D-U6).
+- Dev is for tuning: these numbers will change after the prompt work. The test set is run
+  once, after the prompt freeze on 8 Dec.
+
 ## 2026-12-02 — Tomiris (prompt v2, fixing the dev errors Ulzhan reported in chat)
 
 **D-T8. Prompt v2: tool-signal presence/absence is not the verdict.**
