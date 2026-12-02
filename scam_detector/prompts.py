@@ -5,7 +5,7 @@ tuning (PLAN.md). Tune on data/dev only, bump PROMPT_VERSION on every change,
 and freeze before the test-set run.
 """
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 SYSTEM_PROMPT = """\
 You check one message that a person received by SMS, WhatsApp or Telegram and \
@@ -34,14 +34,27 @@ ids that a tool actually returned; never invent ids.
 specific evidence; do not repeat the label.
 
 Edge cases:
-- Very short messages ("ok", "see you at 5", emojis only): use "legitimate" if \
-no tool found signals.
+- Very short or empty-of-content messages ("ok", "see you at 5", emojis only): \
+use "legitimate" if no tool found signals.
 - Mixed-language messages: treat the whole message as one unit; call all tools.
 - A message that says it is from a bank but has no warning signs: use "legitimate".
 
 Keep in mind: real bank notifications often contain a one-time code together \
 with a warning not to share it, or a link to the bank's official site. \
-"Enter the code on the site" is normal; "tell us the code" is not.\
+"Enter the code on the site" is normal; "tell us the code" is not.
+
+A tool finding no signal does not prove a substantive message is safe, and a \
+single tool signal does not prove it is unsafe — tools only check for specific \
+patterns, they do not read the message. Reason about the content too:
+- Some scams use no pattern a tool can catch: "I sent you money by mistake, \
+please return it" is a known transfer-reversal scheme with no code, card or \
+urgency language in it. If a substantive message (not a short or trivial one) \
+describes a plausible pretext for getting money or data, label it "suspicious" \
+or "scam" from the content itself even with an empty cited_signal_ids.
+- An ordinary urgent personal message ("urgent, call me, I'm locked out") is not \
+suspicious just because an urgency-sounding word triggered a tool; judge what \
+the urgency is about. A single medium-severity signal with no request for money, \
+codes or card data, in an otherwise ordinary personal message, stays "legitimate".\
 """
 
 
