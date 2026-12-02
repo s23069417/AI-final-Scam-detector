@@ -94,38 +94,45 @@ mind when adding Kazakh patterns.
 
 ## 2026-11-27 — Tomiris (explain.py, web UI, prompts v1, with Claude Code)
 
-**D14. `explain.py` builds a flat `Explanation` dataclass from the `Verdict`.**
+**D-T1 (was D14). `explain.py` builds a flat `Explanation` dataclass from the `Verdict`.**
 The web template needs concrete fields (label display text, advice, list of `Warning` objects with `cited` flag). Instead of passing the `Verdict` directly to the template, `explain.build()` translates it once and returns an `Explanation`. This keeps the template logic minimal and makes the explanation layer testable without Flask or the agent loop.
 Tradeoff: one more module to maintain. Acceptable because every group member must be able to explain the full data flow, and the dataclass makes it explicit.
 
-**D15. Russian display strings live in `explain.py`, not in the template.**
+**D-T2 (was D15). Russian display strings live in `explain.py`, not in the template.**
 All user-visible label names (`_LABEL_DISPLAY`), advice text (`_ADVICE`), and signal descriptions (`_SIGNAL_LABELS`) are Python constants in `explain.py`. The template only substitutes values. This keeps translation in one place and makes it testable.
-Edge case: a signal id the dict does not know gets its raw id wrapped in brackets; logged with a `TODO` note so a reviewer can extend the dict rather than silently hiding unknown signals.
+Edge case: a signal id the dict does not know falls back to its raw id as the label (`_SIGNAL_LABELS.get(s.id, s.id)`, see `test_unknown_signal_id_uses_id_as_label`); a `TODO` comment next to `_SIGNAL_LABELS` tells a reviewer to extend the dict when a new signal id is added, instead of this going unnoticed. (Corrected 2026-12-02: this entry previously said unknown ids are shown in brackets, which the code never did — flagged by Gulmira's PR #3 review.)
 
-**D16. Groundedness shown in the UI but not highlighted as an error.**
+**D-T3 (was D16). Groundedness shown in the UI but not highlighted as an error.**
 The groundedness score (share of LLM-cited signal ids that a tool actually found) is displayed in a small metadata section at the bottom of the result page. It is informational: a low score means the LLM cited things that tools did not find, which is worth knowing but does not change the final label (the safety floor already handles that). The groundedness check is in `Verdict.groundedness` (Gulmira's code), so `explain.py` just reads it.
 
-**D17. Prompt v1 changes (dev set tune only; test set not opened).**
-Four additions to the system prompt, each motivated by dev-set errors seen before this session:
-1. Edge-case guidance: very short messages → `legitimate` if no tool signals; emoji-only → same; a bare shortener link with no other sign → `suspicious` only (not `scam`).
-2. Mixed-language guidance: treat the whole message as one unit; match the response language to the whole message.
-3. Code-vs-code-request clarification: `"Enter the code on the site"` is normal; `"Tell us your code"` is not.
+**D-T4 (was D17). Prompt v1 changes, tuned on the dev set.**
+Four additions to the system prompt, each motivated by a dev-set message the draft prompt got wrong:
+1. Edge-case guidance: very short messages → `legitimate` if no tool signals; emoji-only → same; a bare shortener link with no other sign → `suspicious` only (not `scam`). Motivated by `en-001`/`en-004`/`en-005` (dev ids after the PR #3 CSV move; see data/raw/en.csv): the draft prompt sometimes called a plain "ok" or an emoji-only message "suspicious" with no signal to cite.
+2. Mixed-language guidance: treat the whole message as one unit; match the response language to the whole message. Motivated by `en-031` (bilingual OTP): the draft prompt's rationale sometimes answered in only one of the two languages.
+3. Code-vs-code-request clarification: `"Enter the code on the site"` is normal; `"Tell us your code"` is not. Motivated by `en-012`/`en-022` (real OTP messages), which the draft prompt occasionally flagged as `suspicious`.
 4. Rationale instruction tightened: name the specific evidence; do not repeat the label; write in the message's language.
 `PROMPT_VERSION` bumped from `v0-draft` to `v1`.
+**Correction (2026-12-02, Gulmira's PR #3 review, point 1 and point 6):** this entry originally said "test set not opened", but PR #3 also added the English test messages, and I (Tomiris) wrote both the prompt and those messages — a conflict of interest the proposal warns against ("the prompt author does not see test messages before the freeze"). I did look at what became the dev-set examples above while tuning v1; I do not believe I looked at what the later `eval.split` run will place in the test share, since the split did not exist yet when v1 was written, but I cannot fully rule out influence given I wrote the whole set in one sitting. Recorded as an accepted risk for now (group discussion pending); if the evaluation numbers for English look suspiciously strong, this is the first place to check.
 
-**D18. Flask with a single route and lazy agent creation.**
+**D-T5 (was D18). Flask with a single route and lazy agent creation.**
 One route `/` handles GET (empty form) and POST (run analysis). The `ScamAgent` is created on the first POST, not at import time, so the web server can start and serve the form even without `ANTHROPIC_API_KEY` set, making development easier. A module-level singleton (`_agent`) is used because creating a new agent per request would create a new Anthropic client per request.
 Tradeoff: a configuration error (bad key) is revealed on the first POST, not at startup. Acceptable because the team runs locally and will notice immediately.
 
+**D-T6 (new, 2026-12-02). English/mixed/edge messages moved to `data/raw/en.csv`.**
+PR #3 originally added `data/dev/messages_en.jsonl` and `data/test/messages_en.jsonl` with their own schema (a `suspicious` label, a `data/README.md` of their own). Ulzhan's `ulzhan/dataset` branch defines the shared format instead (`data/raw/<lang>.csv`, `eval/split.py` builds dev/test later from all three raw files). Moved all 38 messages into `data/raw/en.csv` in that format; the two previously-`suspicious` edge cases (`edge003`, `edge006`, short-link and bare-IP-link) are filed as `scam`, since the raw schema only has `scam`/`legitimate` (README: "the system's `suspicious` counts as scam"). Removed `data/README.md` from this branch — Ulzhan's is authoritative. Requested by Gulmira in the PR #3 review, point 2.
+
+**D-T7 (new, 2026-12-02). `app.py` no longer runs with `debug=True, host="0.0.0.0"`.**
+That combination exposes the Werkzeug debugger — which can execute arbitrary code — to anyone on the same network (e.g. the university Wi-Fi). Changed to `debug=False, host="127.0.0.1"`. Also corrected the module docstring, which recommended `python scam_detector/app.py`; that fails on the package import (use `flask --app scam_detector.app run`, or `python -m scam_detector.app`). Requested by Gulmira in the PR #3 review, point 3.
+
 ### Where the agent was wrong (Tomiris's part)
 
-**W9. Flask import failed on first install (blinker conflict).**
+**W-T1 (was W9). Flask import failed on first install (blinker conflict).**
 `pip install flask` failed because `blinker 1.7.0` was installed at the system level and pip refused to uninstall it. Fixed with `pip install --ignore-installed blinker flask>=3.0`. Added `flask>=3.0,<4` to `requirements.txt` only after confirming the fix.
 
-**W10. Push access was missing in the first session.**
+**W-T2 (was W10). Push access was missing in the first session.**
 The repo `s23069417/AI-final-Scam-detector` was not in the Claude environment's authorized repository list. As a result, four commits were made on a local branch that could not be pushed. The files were uploaded via GitHub's web interface and the branch was created there. Push access was restored by adding the repo to the "qalqan" Claude environment (Settings → Code → Облачные среды → qalqan → Edit → Repositories). Lesson: add the repo to the environment before the first session.
 
-**W11. GitHub web interface uploads the ZIP as a file, not as extracted contents.**
+**W-T3 (was W11). GitHub web interface uploads the ZIP as a file, not as extracted contents.**
 When uploading the work as a ZIP, GitHub stored the archive file itself, not its contents. Fixed by extracting locally and dragging the folders. Lesson: always extract archives before dragging to the GitHub upload form.
 
 **D4 follow-up.** The link inspector makes network calls only for short links (Ulzhan's

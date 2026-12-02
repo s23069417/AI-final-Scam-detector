@@ -42,6 +42,9 @@ _ADVICE = {
 }
 
 # Human-readable signal descriptions.
+# TODO: add an entry here whenever a new signal id is added to PLAN.md's
+# signal table; an id missing from this dict falls back to its raw id
+# (see build(), test_unknown_signal_id_uses_id_as_label).
 _SIGNAL_LABELS = {
     "code_request": "просит сообщить код",
     "card_data_request": "просит данные карты",
