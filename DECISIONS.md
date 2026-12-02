@@ -154,7 +154,7 @@ agent writes from memory (like domain lists) need a human check against real sou
 
 ## 2026-11-26 — Ulzhan (labelled data, with Claude Code)
 
-**D14. One CSV format, a fixed stratified split, and checks before the split.**
+**D-U1 (was D14). One CSV format, a fixed stratified split, and checks before the split.**
 All languages use the same columns (`eval/dataset.py`, rules in `data/README.md`). Gold
 labels are only `scam` / `legitimate`; the system's `suspicious` counts as scam (PLAN.md).
 `python -m eval.split` splits 30/70 inside every (language, label) group with a fixed
@@ -163,15 +163,32 @@ seed and refuses to overwrite an existing split, so the split really is fixed on
 and counts against the plan; for the test set it only counts unchecked labels and never
 prints the test messages (CLAUDE.md rule 3).
 
-**D15. The coding agent does not write evaluation messages.**
+**D-U2 (was D15). The coding agent does not write evaluation messages.**
 The agent offered to draft the Kazakh messages. Ulzhan decided to write them herself:
 the agent has read the detector patterns, so its texts could unknowingly match them and
 inflate the results; and labels must come from people (CLAUDE.md rule 4). The agent only
 builds the tooling and checks the format.
 
+**D-U2 changed (2026-12-02, Ulzhan).** Ulzhan was behind the 1 Dec deadline and asked the
+agent to draft the 17 Kazakh *scam* messages after all. To limit the risk named in D-U2:
+- each draft follows a scheme described in a public warning (police, prosecutor's office,
+  banks, news), and the URL is in `source`; drafts of common schemes without one source
+  are marked `own`; the texts are the agent's own wording, not copied from the articles;
+- the agent left `label` and `labelled_by` empty, so `check_data` fails until Ulzhan has
+  read every message, fixed the Kazakh and set the label herself;
+- `notes` says "Draft by Claude Code" on every such row, so the evaluation can report
+  results for agent-drafted and human-written messages separately.
+Remaining risk: the agent had read the detector patterns before drafting. Later the same
+day Ulzhan also asked the agent to draft the 16 legitimate Kazakh messages, with the same
+safeguards (empty labels, "Draft by Claude Code" in `notes`). Four of them are hard cases
+on purpose (marked "Hard case" in `notes`): legitimate messages with "шұғыл", "тек бүгін",
+a request to pay a share for a gift, and a real bank payment reminder, to measure false
+alarms. So all 33 Kazakh texts are agent drafts; Ulzhan's part is the Kazakh wording and
+every label.
+
 ## 2026-12-02 — Ulzhan (evaluation runner and metrics, with Claude Code)
 
-**D16. How the metrics count edge cases.**
+**D-U3 (was D16). How the metrics count edge cases.**
 `suspicious` counts as `scam` (PLAN.md). A message the system rejects (empty or too long)
 gave the user no verdict, so it is never correct and, for a scam message, it counts as a
 missed scam. Groundedness is pooled: all grounded citations / all citations over the run,
@@ -179,9 +196,9 @@ so messages with more citations weigh more. Rules-only fallbacks are excluded fr
 groundedness: `verdict.rules_only()` lists every signal as "cited", which would show 100%
 groundedness although the LLM cited nothing. Fallbacks are counted separately instead.
 
-**D17. Guards around the evaluation runner.**
+**D-U4 (was D17). Guards around the evaluation runner.**
 `python -m eval.run --split test` refuses to run without `--prompts-frozen`, so the test set
 is not used by accident while prompts are still being tuned. Result files and the printed
 table contain ids, labels and numbers, never the message text, so sharing results does not
-expose the test set (compare W9). Configuration errors (bad key, unknown model) stop the
+expose the test set (compare Gulmira's entry on the English test set printed by her agent). Configuration errors (bad key, unknown model) stop the
 run instead of being recorded per message, as in D6.
