@@ -185,3 +185,16 @@ on purpose (marked "Hard case" in `notes`): legitimate messages with "шұғыл
 a request to pay a share for a gift, and a real bank payment reminder, to measure false
 alarms. So all 33 Kazakh texts are agent drafts; Ulzhan's part is the Kazakh wording and
 every label.
+
+**D-U2 follow-up (2026-12-02, after Gulmira's review of PR #6).**
+- Every Kazakh row's `notes` now starts with `origin: agent_draft` (the origin rule D-G2);
+  labels and texts were not changed.
+- All 33 Kazakh texts are agent drafts, the legitimate ones too. The agent wrote the
+  legitimate messages knowing the detector patterns, so most of them may be easier than
+  real legitimate messages; only four are deliberate hard cases. The report must say that
+  the Kazakh **false-alarm rate may be too low** (too optimistic), and results per origin
+  are indicative only.
+- CLAUDE.md rule 3 now also covers `data/raw/` after the split, because the raw files
+  hold the test messages too (Gulmira's proposal).
+- The three phone numbers `check_data` flags in kk.csv (`+7 700 000 00 00/01/02`) are
+  invented.

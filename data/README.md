@@ -15,7 +15,8 @@ The evaluation set from PLAN.md section 4. Format and scripts: `eval/dataset.py`
 5. A second member checks every **test** label and writes their name into `checked_by`.
    Disagreements are discussed and recorded in DECISIONS.md.
 6. Prompts are tuned on `data/dev/` only. Nobody opens `data/test/` while working on prompts
-   or detectors (CLAUDE.md rule 3).
+   or detectors (CLAUDE.md rule 3). After the split this also applies to `data/raw/`: the raw
+   files hold the test messages too.
 
 ## Plan per language
 
@@ -38,7 +39,7 @@ Spread scam messages over several categories; do not write 17 copies of one sche
 | `source` | `own` (written by us), `adapted` (translated or adapted from a real Russian scam), or the URL of the public warning it comes from |
 | `labelled_by` | who set the label |
 | `checked_by` | who checked it (required for the test set) |
-| `notes` | anything else, e.g. why a hard case got its label |
+| `notes` | starts with the origin of the text: `origin: article` (copied from a public warning), `origin: agent_draft` (written by a coding agent) or `origin: human` (written by a member); then anything else, e.g. why a hard case got its label (D-G2) |
 
 ## Rules
 
