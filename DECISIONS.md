@@ -256,5 +256,10 @@ the list follows general warning vocabulary, not those texts.
   table shows one row per origin (D-G2). Indicative only (see D-U2 follow-up).
 - For the report: the baseline prompt copies the label definitions of the agent's prompt
   `v0-draft`. If the agent runs with a later prompt version, part of the difference
-  between `agent` and `llm_only` comes from the prompt, not from the tools. The results
-  table states both prompt versions.
+  between `agent` and `llm_only` comes from the prompt, not from the tools. The table
+  printed by `eval.run` has a line "model / prompt version" taken from the results, so
+  every run shows which prompt produced it.
+- Refusals are the model's behaviour, not a failure (Gulmira's second review). The table
+  shows them apart from API failures: only API failures ask to repeat the run; refusals
+  get a note to report them. For now both are still left out of the quality metrics
+  (D-G1); whether refusals should rather count as "no verdict" is open for the team.
