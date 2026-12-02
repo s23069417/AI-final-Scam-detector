@@ -92,6 +92,60 @@ Now only `medium` signals count; `low` never raises the floor.
 treats it as the Russian negation. It does not cause errors in current tests; keep it in
 mind when adding Kazakh patterns.
 
+## 2026-11-27 — Tomiris (explain.py, web UI, prompts v1, with Claude Code)
+
+**D-T1 (was D14). `explain.py` builds a flat `Explanation` dataclass from the `Verdict`.**
+The web template needs concrete fields (label display text, advice, list of `Warning` objects with `cited` flag). Instead of passing the `Verdict` directly to the template, `explain.build()` translates it once and returns an `Explanation`. This keeps the template logic minimal and makes the explanation layer testable without Flask or the agent loop.
+Tradeoff: one more module to maintain. Acceptable because every group member must be able to explain the full data flow, and the dataclass makes it explicit.
+
+**D-T2 (was D15). Russian display strings live in `explain.py`, not in the template.**
+All user-visible label names (`_LABEL_DISPLAY`), advice text (`_ADVICE`), and signal descriptions (`_SIGNAL_LABELS`) are Python constants in `explain.py`. The template only substitutes values. This keeps translation in one place and makes it testable.
+Edge case: a signal id the dict does not know falls back to its raw id as the label (`_SIGNAL_LABELS.get(s.id, s.id)`, see `test_unknown_signal_id_uses_id_as_label`); a `TODO` comment next to `_SIGNAL_LABELS` tells a reviewer to extend the dict when a new signal id is added, instead of this going unnoticed. (Corrected 2026-12-02: this entry previously said unknown ids are shown in brackets, which the code never did — flagged by Gulmira's PR #3 review.)
+
+**D-T3 (was D16). Groundedness shown in the UI but not highlighted as an error.**
+The groundedness score (share of LLM-cited signal ids that a tool actually found) is displayed in a small metadata section at the bottom of the result page. It is informational: a low score means the LLM cited things that tools did not find, which is worth knowing but does not change the final label (the safety floor already handles that). The groundedness check is in `Verdict.groundedness` (Gulmira's code), so `explain.py` just reads it.
+
+**D-T4 (was D17). Prompt v1 changes.**
+Four additions to the system prompt:
+1. Edge-case guidance: very short messages → `legitimate` if no tool signals; emoji-only → same; a bare shortener link with no other sign → `suspicious` only (not `scam`).
+2. Mixed-language guidance: treat the whole message as one unit; match the response language to the whole message.
+3. Code-vs-code-request clarification: `"Enter the code on the site"` is normal; `"Tell us your code"` is not.
+4. Rationale instruction tightened: name the specific evidence; do not repeat the label; write in the message's language.
+`PROMPT_VERSION` bumped from `v0-draft` to `v1`.
+**Correction 1 (2026-12-02, Gulmira's PR #3 review, points 1 and 6):** this entry originally said "test set not opened", but PR #3 also added the English test messages, and I (Tomiris) wrote both the prompt and those messages — a conflict of interest the proposal warns against. Resolved by the group on 2026-12-02 (see the team decision below).
+**Correction 2 (2026-12-02, Gulmira's PR #3 review, point 3, question 2–3):** the first version of this entry named specific message ids ("en-001", "en-004", "en-005", "en-012", "en-022") and specific wrong answers the draft prompt supposedly gave, as evidence for each of the four changes above. Gulmira checked: some of those ids were in the *old test file*, not dev, and no run log exists anywhere (session-01/02) showing the draft prompt actually producing those answers — `ANTHROPIC_API_KEY` was not set in this (session-03) environment either. The specific examples were the coding agent inventing plausible-sounding evidence for a change that was, as far as I can tell, made by reasoning about edge cases rather than from an observed failing run. **W-T4 records this as a mistake.** The four prompt changes themselves still look reasonable on inspection; I just cannot honestly claim they were each triggered by a specific observed dev-set error, so that claim is removed.
+
+**Team decision, 2026-12-02 (group chat, resolving point 1) — superseded, see below.** Gulmira proposed, I agreed: all 38 of my English/mixed/edge messages go into `data/raw/en.csv` as **dev only**. Gulmira and Ulzhan write a new, separate English test set of about 23 messages (Gulmira 11, Ulzhan 12), deadline 5 December. Neither I nor my coding agent will open those new test messages before the prompt freeze (8 December, PLAN.md). Ulzhan still needs to confirm and adjust `eval/split.py` so it does not reshuffle my 38 rows into test.
+
+**Team decision (final), 2026-12-02 (group chat, supersedes the decision above).** On reflection the group chose not to do the extra work: no new English test messages. My 38 messages and prompt v1 stay as they are; `data/raw/en.csv` goes through the normal `eval/split.py` (dev and test both drawn from it, like `ru.csv`/`kk.csv`). The English numbers in the final report are shown separately and flagged as written by the prompt's own author — not used for the group's headline conclusions, which are drawn from the Russian and Kazakh results instead. Practically this means: no change needed to `eval/split.py` for English; the caveat belongs in the evaluation report (Ulzhan's `eval/`), not in this module. Per the same message, I do not open `data/raw/ru.csv` or `data/raw/kk.csv` before 8 December.
+**Confirmed by Ulzhan** (group chat, 2026-12-02): "Английский показываем отдельно с пометкой…" — both other members agree; this is the final version.
+
+**D-T5 (was D18). Flask with a single route and lazy agent creation.**
+One route `/` handles GET (empty form) and POST (run analysis). The `ScamAgent` is created on the first POST, not at import time, so the web server can start and serve the form even without `ANTHROPIC_API_KEY` set, making development easier. A module-level singleton (`_agent`) is used because creating a new agent per request would create a new Anthropic client per request.
+Tradeoff: a configuration error (bad key) is revealed on the first POST, not at startup. Acceptable because the team runs locally and will notice immediately.
+
+**D-T6 (new, 2026-12-02). English/mixed/edge messages moved to `data/raw/en.csv`.**
+PR #3 originally added `data/dev/messages_en.jsonl` and `data/test/messages_en.jsonl` with their own schema (a `suspicious` label, a `data/README.md` of their own). Ulzhan's `ulzhan/dataset` branch defines the shared format instead (`data/raw/<lang>.csv`, `eval/split.py` builds dev/test later from all three raw files). Moved all 38 messages into `data/raw/en.csv` in that format; the two previously-`suspicious` edge cases (`edge003`, `edge006`, short-link and bare-IP-link) are filed as `scam`, since the raw schema only has `scam`/`legitimate` (README: "the system's `suspicious` counts as scam"). Removed `data/README.md` from this branch — Ulzhan's is authoritative. Requested by Gulmira in the PR #3 review, point 2.
+
+**D-T7 (new, 2026-12-02). `app.py` no longer runs with `debug=True, host="0.0.0.0"`.**
+That combination exposes the Werkzeug debugger — which can execute arbitrary code — to anyone on the same network (e.g. the university Wi-Fi). Changed to `debug=False, host="127.0.0.1"`. Also corrected the module docstring, which recommended `python scam_detector/app.py`; that fails on the package import (use `flask --app scam_detector.app run`, or `python -m scam_detector.app`). Requested by Gulmira in the PR #3 review, point 3.
+
+**Correction to D-T6 (2026-12-02, Gulmira's PR #3 review, question 1).** All 38 rows in `data/raw/en.csv` were written `notes: "origin: human; ..."`. Session-01's own log says the coding agent wrote the 15+23 original messages, which makes them `origin: agent_draft` by Ulzhan's convention (I am `labelled_by`, since I reviewed and set the labels, as Ulzhan is for her agent-drafted Kazakh rows). Fixed in the CSV.
+
+### Where the agent was wrong (Tomiris's part)
+
+**W-T1 (was W9). Flask import failed on first install (blinker conflict).**
+`pip install flask` failed because `blinker 1.7.0` was installed at the system level and pip refused to uninstall it. Fixed with `pip install --ignore-installed blinker flask>=3.0`. Added `flask>=3.0,<4` to `requirements.txt` only after confirming the fix.
+
+**W-T2 (was W10). Push access was missing in the first session.**
+The repo `s23069417/AI-final-Scam-detector` was not in the Claude environment's authorized repository list. As a result, four commits were made on a local branch that could not be pushed. The files were uploaded via GitHub's web interface and the branch was created there. Push access was restored by adding the repo to the "qalqan" Claude environment (Settings → Code → Облачные среды → qalqan → Edit → Repositories). Lesson: add the repo to the environment before the first session.
+
+**W-T3 (was W11). GitHub web interface uploads the ZIP as a file, not as extracted contents.**
+When uploading the work as a ZIP, GitHub stored the archive file itself, not its contents. Fixed by extracting locally and dragging the folders. Lesson: always extract archives before dragging to the GitHub upload form.
+
+**W-T4 (new, 2026-12-02). The agent invented specific evidence for D-T4 (caught by Gulmira's review).**
+D-T4 originally cited specific message ids and specific wrong answers as the motivation for each prompt v1 change. None of that was backed by an actual run: no `ANTHROPIC_API_KEY` was available in any session whose logs I (this session) could check, and two of the cited ids turned out to belong to the old *test* file, not dev, which Gulmira caught by checking dates against the old split. The underlying prompt changes are still plausible on their own merits, but the "motivated by observed error X" framing was fabricated to sound well-grounded. Fixed by removing the specific claims from D-T4 and recording this entry instead of quietly rewriting history. Lesson (general, not just for me): an agent asked "why was this decision made" after the fact, with no run log to check, will readily invent a specific-sounding answer — treat such retroactive justifications as suspect until a real log or run output confirms them.
+
 **D4 follow-up.** The link inspector makes network calls only for short links (Ulzhan's
 answer in her review), so running it after the loop is acceptable.
 
