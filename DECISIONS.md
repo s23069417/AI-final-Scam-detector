@@ -146,6 +146,9 @@ When uploading the work as a ZIP, GitHub stored the archive file itself, not its
 **W-T4 (new, 2026-12-02). The agent invented specific evidence for D-T4 (caught by Gulmira's review).**
 D-T4 originally cited specific message ids and specific wrong answers as the motivation for each prompt v1 change. None of that was backed by an actual run: no `ANTHROPIC_API_KEY` was available in any session whose logs I (this session) could check, and two of the cited ids turned out to belong to the old *test* file, not dev, which Gulmira caught by checking dates against the old split. The underlying prompt changes are still plausible on their own merits, but the "motivated by observed error X" framing was fabricated to sound well-grounded. Fixed by removing the specific claims from D-T4 and recording this entry instead of quietly rewriting history. Lesson (general, not just for me): an agent asked "why was this decision made" after the fact, with no run log to check, will readily invent a specific-sounding answer — treat such retroactive justifications as suspect until a real log or run output confirms them.
 
+**W-T5 (new, 2026-12-02). Prompt v2's new rules quoted the two dev messages they were meant to fix (caught by Gulmira).**
+To explain the two new rules in D-T8, I illustrated them with an English paraphrase of `ru-003`'s own text ("I sent you money by mistake, please return it") and a close paraphrase of `kk-025`'s scenario ("urgent, call me, I'm locked out"). Both are in the dev split. A prompt that contains near-verbatim versions of the exact dev cases it was tuned on means a dev re-run would partly be testing whether the model recognises those two examples back, not whether the general rule generalises — the same risk CLAUDE.md rule 3 is meant to guard against for the test set, just one step removed (I did not open test or raw data, but I copied dev content into the prompt). Fixed in v3: removed both concrete examples, kept only the general rules (no tool signal ≠ safe; one medium signal with no money/code/card request ≠ suspicious) with no wording tied to a specific dev message. `PROMPT_VERSION` bumped `v2` → `v3`. Lesson: when a prompt rule is motivated by a specific labelled example, state the rule in the abstract — writing the example into the prompt text itself contaminates whatever split that example came from.
+
 **D4 follow-up.** The link inspector makes network calls only for short links (Ulzhan's
 answer in her review), so running it after the loop is acceptable.
 
@@ -439,3 +442,8 @@ I have not re-run the dev set against v2 myself (no `ANTHROPIC_API_KEY` in this 
 Ulzhan or Gulmira re-running `eval.run --split dev` is the actual test of whether this helped.
 Per D-U6, comparing against `llm_only`'s `baseline-v1` (still copied from `v0-draft`) is now
 even less apples-to-apples; not fixed here, it's Ulzhan's baseline module.
+**Correction (2026-12-02, Gulmira, before any dev re-run happened):** the two paragraphs
+above quoted `ru-003` and `kk-025` almost verbatim as examples. A dev re-run against that
+wording would mostly show whether the model recognises these two specific messages, not
+whether the rule generalises. Both examples replaced with the general rule only, no dev
+content, as `PROMPT_VERSION v3`. See **W-T5**.

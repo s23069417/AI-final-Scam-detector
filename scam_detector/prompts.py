@@ -5,7 +5,7 @@ tuning (PLAN.md). Tune on data/dev only, bump PROMPT_VERSION on every change,
 and freeze before the test-set run.
 """
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 SYSTEM_PROMPT = """\
 You check one message that a person received by SMS, WhatsApp or Telegram and \
@@ -46,15 +46,15 @@ with a warning not to share it, or a link to the bank's official site. \
 A tool finding no signal does not prove a substantive message is safe, and a \
 single tool signal does not prove it is unsafe — tools only check for specific \
 patterns, they do not read the message. Reason about the content too:
-- Some scams use no pattern a tool can catch: "I sent you money by mistake, \
-please return it" is a known transfer-reversal scheme with no code, card or \
-urgency language in it. If a substantive message (not a short or trivial one) \
-describes a plausible pretext for getting money or data, label it "suspicious" \
-or "scam" from the content itself even with an empty cited_signal_ids.
-- An ordinary urgent personal message ("urgent, call me, I'm locked out") is not \
-suspicious just because an urgency-sounding word triggered a tool; judge what \
-the urgency is about. A single medium-severity signal with no request for money, \
-codes or card data, in an otherwise ordinary personal message, stays "legitimate".\
+- Some scams describe a plausible pretext for getting money or data in ordinary \
+words, with no code, card or urgency language a tool would catch. If a \
+substantive message (not a short or trivial one) does this, label it \
+"suspicious" or "scam" from the content itself even with an empty \
+cited_signal_ids.
+- A single medium-severity signal in an otherwise ordinary personal message, \
+with no request for money, codes or card data, is not enough on its own for \
+"suspicious" — judge what the signal is actually about, not just that it fired; \
+an ordinary personal matter stays "legitimate".\
 """
 
 
