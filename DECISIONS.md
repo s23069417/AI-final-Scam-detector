@@ -178,5 +178,10 @@ agent to draft the 17 Kazakh *scam* messages after all. To limit the risk named 
   read every message, fixed the Kazakh and set the label herself;
 - `notes` says "Draft by Claude Code" on every such row, so the evaluation can report
   results for agent-drafted and human-written messages separately.
-Remaining risk: the agent had read the detector patterns before drafting. The 16
-legitimate Kazakh messages are still written by Ulzhan.
+Remaining risk: the agent had read the detector patterns before drafting. Later the same
+day Ulzhan also asked the agent to draft the 16 legitimate Kazakh messages, with the same
+safeguards (empty labels, "Draft by Claude Code" in `notes`). Four of them are hard cases
+on purpose (marked "Hard case" in `notes`): legitimate messages with "шұғыл", "тек бүгін",
+a request to pay a share for a gift, and a real bank payment reminder, to measure false
+alarms. So all 33 Kazakh texts are agent drafts; Ulzhan's part is the Kazakh wording and
+every label.
