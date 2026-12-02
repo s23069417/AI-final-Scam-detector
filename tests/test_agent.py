@@ -135,6 +135,14 @@ def test_api_outage_falls_back_to_rules(exc):
     assert v.label == "scam"
 
 
+def test_fallback_error_names_the_real_cause_but_not_its_text():
+    # An old Brotli library looked like a network failure (W-G3 in DECISIONS.md).
+    exc = anthropic.APIConnectionError(request=REQUEST)
+    exc.__cause__ = TypeError("secret text")
+    v = agent(FakeClient(exc)).analyze(SCAM)
+    assert v.error == "api_unavailable: APIConnectionError from TypeError"
+
+
 def test_configuration_errors_are_not_hidden():
     with pytest.raises(anthropic.AuthenticationError):
         agent(FakeClient(status_error(anthropic.AuthenticationError, 401))).analyze(SCAM)

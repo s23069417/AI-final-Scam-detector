@@ -201,7 +201,7 @@ every label.
 
 ## 2026-11-27 — Gulmira (review of PR #3)
 
-**W9. The coding agent printed part of the English test set (rule 3 broken by accident).**
+**W-G1 (was W9). The coding agent printed part of the English test set (rule 3 broken by accident).**
 While reviewing PR #3, Gulmira's agent ran `git show $B:scam_detector/app.py` in zsh.
 zsh read `$B:s...` as a variable modifier, so git printed the whole commit, including the
 first ~11 lines of `data/test/messages_en.jsonl` (cut at 160 characters). Noticed in the
@@ -211,6 +211,60 @@ asked to move English data to `data/raw/en.csv` and to have test messages writte
 someone other than the prompt author, so the exposed lines will likely be replaced.
 Lesson: always write `"${B}:path"` in shell commands; never print a whole commit that
 may touch `data/test/`.
+
+## 2026-12-02 — Gulmira (first run on the real API, with Claude Code)
+
+First live run: 4 invented Russian messages (2 scam, 2 legitimate), `claude-haiku-5-5`,
+prompt `v0-draft`. All 4 labels were as expected, Claude called all three tools each time,
+no ungrounded citations, 2 LLM calls and 3-5 seconds per message. This is a smoke test,
+not an evaluation.
+Seen in the run: 3 of 4 rationales were in English although the messages were Russian and
+the prompt asks for the language of the message. Passed to Tomiris (prompt owner).
+
+**D-G1 (was D16). The fallback error names the cause's type, never its text.**
+`error` is now e.g. `api_unavailable: APIConnectionError from TypeError`. The text of an
+HTTP error can contain the API key, so it is not stored. In the evaluation, rows with
+`source = rules_fallback` must be counted separately and not as agent results.
+
+**W-G2 (was W10). The coding agent printed an API key in the chat.**
+While checking why `.env` did not work, the agent's script printed the `SCAM_EFFORT` line,
+assuming it was harmless. The key had been pasted into that line by mistake. The key was
+never committed. Gulmira revoked it the same day and created a new one.
+Lesson: scripts that check `.env` print only yes/no, never a line of the file. The new key
+was entered in a dialog with hidden input.
+
+**W-G3 (was W11). A local library bug looked like a network failure.**
+The Anaconda base environment has Brotli 1.0.9, which is too old for `httpx2`. It raised
+`TypeError`, the SDK wrapped it in `APIConnectionError`, and the agent silently fell back
+to rules: the weak spot in D6. Noticed because `source` was `rules_fallback` and
+`llm_calls` was 0. A clean `.venv` (README, Setup) fixed it; D-G1 makes the cause visible.
+
+**D-G2. Decision numbers with an author letter; every message states its origin.**
+The same numbers were used for different entries in three branches. New entries are
+numbered D-G/D-U/D-T and W-G/W-U/W-T; colliding ones are renamed with "(was ...)".
+The `notes` of every message start with `origin: article`, `origin: agent_draft` or
+`origin: human`, so the evaluation can report accuracy per origin.
+Detectors and the link inspector are not changed using data their author has seen; this
+includes the coding agents. Gulmira's agent wrote the detectors and has seen the Russian
+scam texts, because it searched public warnings for them. It did not write them, and
+Gulmira set the labels.
+Limit: origin differs by language (Kazakh scam are agent drafts, the Russian ones so far
+are from articles) and the groups are small, so differences between them are indicative.
+Update, same day: 11 of the 16 legitimate Russian messages are drafts by Gulmira's agent
+(`origin: agent_draft`), and it edited the wording of some others (see `notes`). Gulmira
+checked and labelled them. The agent also wrote the detectors, so these messages may be
+too easy for them and the Russian false-alarm rate may be too low.
+Agreed by Gulmira and Ulzhan; Tomiris has not answered yet.
+
+**W-G4. The coding agent was shown 7 Kazakh messages while approving PR #6.**
+Gulmira's agent reviewed PR #6 with scripts that printed metadata only, and told Ulzhan it
+had not read the texts. When it then tried to submit the approval in the browser, GitHub's
+"Files changed" page scrolled to `data/raw/kk.csv`, and the tool output and a screenshot
+showed kk-001 to kk-007. The approval was not submitted by the agent.
+The split had not been run yet, so CLAUDE.md rule 3 did not cover `data/raw/` at that moment,
+but some of these messages may become test messages. Detectors and prompts are not changed
+using them (D-G2).
+Lesson: submit reviews by hand, or from a page that does not show data files.
 
 ## 2026-12-02 — Ulzhan (evaluation runner and metrics, with Claude Code)
 
