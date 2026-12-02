@@ -4,8 +4,10 @@ Owner: Tomiris.
 
 Run with:
     flask --app scam_detector.app run
-    # or
-    python scam_detector/app.py
+
+("python scam_detector/app.py" does not work: run as a script, the file
+can't see the scam_detector package it is part of. Use "python -m
+scam_detector.app" if you want to avoid the flask CLI.)
 
 Needs ANTHROPIC_API_KEY in the environment or in a .env file.
 """
@@ -60,4 +62,7 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    # debug=False and host=127.0.0.1: debug=True would expose the Werkzeug
+    # debugger (arbitrary code execution) to anyone on the same network
+    # (Gulmira's PR #3 review).
+    app.run(debug=False, host="127.0.0.1", port=5000)
