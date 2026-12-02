@@ -207,3 +207,13 @@ Update, same day: 11 of the 16 legitimate Russian messages are drafts by Gulmira
 checked and labelled them. The agent also wrote the detectors, so these messages may be
 too easy for them and the Russian false-alarm rate may be too low.
 Agreed by Gulmira and Ulzhan; Tomiris has not answered yet.
+
+**W-G4. The coding agent was shown 7 Kazakh messages while approving PR #6.**
+Gulmira's agent reviewed PR #6 with scripts that printed metadata only, and told Ulzhan it
+had not read the texts. When it then tried to submit the approval in the browser, GitHub's
+"Files changed" page scrolled to `data/raw/kk.csv`, and the tool output and a screenshot
+showed kk-001 to kk-007. The approval was not submitted by the agent.
+The split had not been run yet, so CLAUDE.md rule 3 did not cover `data/raw/` at that moment,
+but some of these messages may become test messages. Detectors and prompts are not changed
+using them (D-G2).
+Lesson: submit reviews by hand, or from a page that does not show data files.
