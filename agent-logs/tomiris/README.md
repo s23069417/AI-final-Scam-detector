@@ -18,5 +18,6 @@ session (Windows computer) and is likewise a summary I wrote afterwards, not a s
 extract — the raw transcript was not saved.
 
 No labelled-message redaction was needed: unlike `ru.csv`/`kk.csv`, all of `data/raw/en.csv`
-was written by me, the prompt's own author (see DECISIONS.md, "Team decision (final)"), so
-there is no held-out test text of mine to accidentally expose.
+is `origin: agent_draft`, `labelled_by: Tomiris` — I am the prompt's own author and reviewed
+and set every label (see DECISIONS.md, "Team decision (final)"), so there is no held-out
+test text I am blind to that could accidentally be exposed here.
