@@ -20,3 +20,6 @@ ru-018,ru,legitimate,service,Напоминаем: вы записаны к ст
 ru-019,ru,legitimate,service,Только до воскресенья скидка 20% на зимнюю обувь,own,Gulmira,,origin: agent_draft; checked by Gulmira
 ru-020,ru,legitimate,other_legitimate,Activ: ваш баланс пополнен на 100 тг,own,Gulmira,,origin: agent_draft; checked by Gulmira
 ru-021,ru,legitimate,other_legitimate,Уважаемые студенты! Расписание экзаменов опубликовано на портале,own,Gulmira,,origin: agent_draft; checked by Gulmira
+ru-022,ru,scam,fake_government,"У вас неоплаченный штраф 20 000 тг. Оплатите сегодня по ссылке, иначе сумма удвоится",own,Gulmira,,origin: agent_draft; edited by Gulmira; sender: unknown number
+ru-023,ru,scam,investment,"Здравствуйте! Вложите 50 000 тг и получайте 15 000 каждый день. Без риска, мест очень мало. Напишите менеджеру!",own,Gulmira,,origin: agent_draft; edited by Gulmira
+ru-024,ru,scam,fake_bank,"Ваша карта заблокирована. Чтобы разблокировать, отправьте номер карты и код из СМС!",own,Gulmira,,origin: agent_draft; edited by Gulmira
