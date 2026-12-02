@@ -21,7 +21,7 @@ Every member must be able to explain every line, so prefer plain, readable code 
 
 1. Never put API keys, tokens or passwords in code, tests, logs or commits. Read them from environment variables. `.env` is git-ignored.
 2. Tests never call the real API. Use the fake client in `tests/fakes.py`.
-3. Do not open, read or print files in `data/test/` while working on prompts or detectors. Tune on `data/dev/` only.
+3. Do not open, read or print files in `data/test/` while working on prompts or detectors. Tune on `data/dev/` only. After the split (`python -m eval.split`) the same applies to `data/raw/`, because the raw files also hold the test messages.
 4. Do not change labels in `data/` — labels are set by people.
 5. Personal data: no real phone numbers, names or card numbers. Use invented ones.
 6. The link inspector may send HEAD requests only. Never download page bodies or bypass any site protection.

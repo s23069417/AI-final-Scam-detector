@@ -186,6 +186,32 @@ a request to pay a share for a gift, and a real bank payment reminder, to measur
 alarms. So all 33 Kazakh texts are agent drafts; Ulzhan's part is the Kazakh wording and
 every label.
 
+**D-U2 follow-up (2026-12-02, after Gulmira's review of PR #6).**
+- Every Kazakh row's `notes` now starts with `origin: agent_draft` (the origin rule D-G2);
+  labels and texts were not changed.
+- All 33 Kazakh texts are agent drafts, the legitimate ones too. The agent wrote the
+  legitimate messages knowing the detector patterns, so most of them may be easier than
+  real legitimate messages; only four are deliberate hard cases. The report must say that
+  the Kazakh **false-alarm rate may be too low** (too optimistic), and results per origin
+  are indicative only.
+- CLAUDE.md rule 3 now also covers `data/raw/` after the split, because the raw files
+  hold the test messages too (Gulmira's proposal).
+- The three phone numbers `check_data` flags in kk.csv (`+7 700 000 00 00/01/02`) are
+  invented.
+
+## 2026-11-27 — Gulmira (review of PR #3)
+
+**W9. The coding agent printed part of the English test set (rule 3 broken by accident).**
+While reviewing PR #3, Gulmira's agent ran `git show $B:scam_detector/app.py` in zsh.
+zsh read `$B:s...` as a variable modifier, so git printed the whole commit, including the
+first ~11 lines of `data/test/messages_en.jsonl` (cut at 160 characters). Noticed in the
+output right away and disclosed in the PR #3 review.
+Consequences: those texts must not be used when changing detectors or prompts. PR #3 is
+asked to move English data to `data/raw/en.csv` and to have test messages written by
+someone other than the prompt author, so the exposed lines will likely be replaced.
+Lesson: always write `"${B}:path"` in shell commands; never print a whole commit that
+may touch `data/test/`.
+
 ## 2026-12-02 — Ulzhan (evaluation runner and metrics, with Claude Code)
 
 **D-U3 (was D16). How the metrics count edge cases.**
