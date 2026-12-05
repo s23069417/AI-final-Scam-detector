@@ -409,3 +409,15 @@ No API failures, no refusals, no rules-only fallbacks. Agent groundedness 100%.
   part of the difference may come from the prompt (D-U6).
 - Dev is for tuning: these numbers will change after the prompt work. The test set is run
   once, after the prompt freeze on 8 Dec.
+
+**W-U1 (2026-12-02, Ulzhan). The coding agent was shown test messages in screenshots.**
+While checking the Russian test labels in Excel, Ulzhan sent the agent two screenshots
+of `data/test/messages.csv`: the first showed the beginnings of the 27 English and mixed
+test messages, the second all 23 Russian test messages in full. She asked the agent to
+decide the labels; it refused (labels and their checks are done by people, CLAUDE.md
+rules 3 and 4) and gave her a checklist instead. Ulzhan then checked the 23 Russian
+labels herself, agreed with all of them, and the agent only wrote `checked_by = Ulzhan`
+into those rows (no other field changed, checked by a script).
+Consequences: Ulzhan's agent wrote the link inspector and the keyword baseline, so
+neither is changed using these messages (the keyword list is frozen anyway, D-U5).
+Lesson: when asking the agent about test data, give row ids, never screenshots of `text`.
