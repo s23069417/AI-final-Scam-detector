@@ -120,6 +120,8 @@ Four additions to the system prompt:
 **Team decision (final), 2026-12-02 (group chat, supersedes the decision above).** On reflection the group chose not to do the extra work: no new English test messages. My 38 messages and prompt v1 stay as they are; `data/raw/en.csv` goes through the normal `eval/split.py` (dev and test both drawn from it, like `ru.csv`/`kk.csv`). The English numbers in the final report are shown separately and flagged as written by the prompt's own author — not used for the group's headline conclusions, which are drawn from the Russian and Kazakh results instead. Practically this means: no change needed to `eval/split.py` for English; the caveat belongs in the evaluation report (Ulzhan's `eval/`), not in this module. Per the same message, I do not open `data/raw/ru.csv` or `data/raw/kk.csv` before 8 December.
 **Confirmed by Ulzhan** (group chat, 2026-12-02): "Английский показываем отдельно с пометкой…" — both other members agree; this is the final version.
 
+**Follow-up, 2026-12-02 (group chat): who checks the English test-set labels.** Gulmira checks `kk.csv`'s test labels and Ulzhan checks `ru.csv`'s; I raised that `en.csv` had no equivalent reviewer, for the same conflict-of-interest reason as above (I wrote and labelled all 38 rows myself). Gulmira: "en-метки делим с Улжан пополам, проверяем сами" — she and Ulzhan split checking `data/raw/en.csv`'s labels between themselves, not me. I have not opened or checked any English test-split labels.
+
 **D-T5 (was D18). Flask with a single route and lazy agent creation.**
 One route `/` handles GET (empty form) and POST (run analysis). The `ScamAgent` is created on the first POST, not at import time, so the web server can start and serve the form even without `ANTHROPIC_API_KEY` set, making development easier. A module-level singleton (`_agent`) is used because creating a new agent per request would create a new Anthropic client per request.
 Tradeoff: a configuration error (bad key) is revealed on the first POST, not at startup. Acceptable because the team runs locally and will notice immediately.
@@ -447,3 +449,41 @@ above quoted `ru-003` and `kk-025` almost verbatim as examples. A dev re-run aga
 wording would mostly show whether the model recognises these two specific messages, not
 whether the rule generalises. Both examples replaced with the general rule only, no dev
 content, as `PROMPT_VERSION v3`. See **W-T5**.
+
+**W-U1 (2026-12-02, Ulzhan). The coding agent was shown test messages in screenshots.**
+While checking the Russian test labels in Excel, Ulzhan sent the agent two screenshots
+of `data/test/messages.csv`: the first showed the beginnings of the 27 English and mixed
+test messages, the second all 23 Russian test messages in full. She asked the agent to
+decide the labels; it refused (labels and their checks are done by people, CLAUDE.md
+rules 3 and 4) and gave her a checklist instead. Ulzhan then checked the 23 Russian
+labels herself, agreed with all of them, and the agent only wrote `checked_by = Ulzhan`
+into those rows (no other field changed, checked by a script).
+Consequences: Ulzhan's agent wrote the link inspector and the keyword baseline, so
+neither is changed using these messages (the keyword list is frozen anyway, D-U5).
+Lesson: when asking the agent about test data, give row ids, never screenshots of `text`.
+
+**D-U9 (2026-12-05, Ulzhan). Kazakh test labels checked by Gulmira: 23 of 23 agreed.**
+Gulmira checked the 23 Kazakh test labels (the second-person check for the Kazakh texts,
+which are agent drafts labelled by Ulzhan, D-U2) and agreed with all of them:
+0 disagreements. Ulzhan relayed the result in the chat; the agent only wrote
+`checked_by = Gulmira` into the 23 `kk` rows of `data/test/messages.csv` (no other field
+or row changed, checked by a script). With the Russian check (W-U1 entry, 23 of 23), 46 of
+73 test labels are now checked; the 27 English and mixed labels are split between Gulmira
+and Ulzhan (PR #13).
+
+**D-U10 (2026-12-05, Ulzhan). First half of the English test labels: 11 agreed, 2 unsure.**
+Split agreed with Gulmira: Ulzhan checks en-002 … en-020 (13 rows), Gulmira en-022 …
+en-037 (14 rows). Ulzhan checked her 13 rows herself and told the agent only ids and
+decisions (no screenshots, the lesson of W-U1): 11 agreed (`checked_by = Ulzhan`);
+**en-002 and en-005 unsure**: `checked_by` stays empty and her reason is added to `notes`
+(one is only emojis, the other random characters; both are labelled by Tomiris, and
+Ulzhan was not sure they are legitimate rather than spam or bait). Labels are not
+changed by the checker. The team decides these two before the test run: keep the label,
+change it (by Tomiris, the labeller), or report them apart as edge cases.
+
+**D-U11 (2026-12-05, Ulzhan). Second half of the English test labels checked by Gulmira:
+14 of 14 agreed.** Gulmira checked en-022 … en-037 (labelled by Tomiris) and agreed with all
+of them: 0 disagreements. Ulzhan relayed the result in the chat; the agent only wrote
+`checked_by = Gulmira` into those 14 rows (no other field or row changed, checked by a
+script). Test-set status: 71 of 73 labels checked by a second person (ru 23/23 by Ulzhan,
+kk 23/23 and en 14/14 by Gulmira, en 11/13 by Ulzhan); open: en-002 and en-005 (D-U10).
