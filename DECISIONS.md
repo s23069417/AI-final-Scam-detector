@@ -430,3 +430,13 @@ which are agent drafts labelled by Ulzhan, D-U2) and agreed with all of them:
 or row changed, checked by a script). With the Russian check (W-U1 entry, 23 of 23), 46 of
 73 test labels are now checked; the 27 English and mixed labels are split between Gulmira
 and Ulzhan (PR #13).
+
+**D-U10 (2026-12-05, Ulzhan). First half of the English test labels: 11 agreed, 2 unsure.**
+Split agreed with Gulmira: Ulzhan checks en-002 … en-020 (13 rows), Gulmira en-022 …
+en-037 (14 rows). Ulzhan checked her 13 rows herself and told the agent only ids and
+decisions (no screenshots, the lesson of W-U1): 11 agreed (`checked_by = Ulzhan`);
+**en-002 and en-005 unsure**: `checked_by` stays empty and her reason is added to `notes`
+(one is only emojis, the other random characters; both are labelled by Tomiris, and
+Ulzhan was not sure they are legitimate rather than spam or bait). Labels are not
+changed by the checker. The team decides these two before the test run: keep the label,
+change it (by Tomiris, the labeller), or report them apart as edge cases.
