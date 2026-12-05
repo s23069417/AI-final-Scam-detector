@@ -421,3 +421,12 @@ into those rows (no other field changed, checked by a script).
 Consequences: Ulzhan's agent wrote the link inspector and the keyword baseline, so
 neither is changed using these messages (the keyword list is frozen anyway, D-U5).
 Lesson: when asking the agent about test data, give row ids, never screenshots of `text`.
+
+**D-U9 (2026-12-05, Ulzhan). Kazakh test labels checked by Gulmira: 23 of 23 agreed.**
+Gulmira checked the 23 Kazakh test labels (the second-person check for the Kazakh texts,
+which are agent drafts labelled by Ulzhan, D-U2) and agreed with all of them:
+0 disagreements. Ulzhan relayed the result in the chat; the agent only wrote
+`checked_by = Gulmira` into the 23 `kk` rows of `data/test/messages.csv` (no other field
+or row changed, checked by a script). With the Russian check (W-U1 entry, 23 of 23), 46 of
+73 test labels are now checked; the 27 English and mixed labels are split between Gulmira
+and Ulzhan (PR #13).
