@@ -421,3 +421,29 @@ into those rows (no other field changed, checked by a script).
 Consequences: Ulzhan's agent wrote the link inspector and the keyword baseline, so
 neither is changed using these messages (the keyword list is frozen anyway, D-U5).
 Lesson: when asking the agent about test data, give row ids, never screenshots of `text`.
+
+**D-U9 (2026-12-05, Ulzhan). Kazakh test labels checked by Gulmira: 23 of 23 agreed.**
+Gulmira checked the 23 Kazakh test labels (the second-person check for the Kazakh texts,
+which are agent drafts labelled by Ulzhan, D-U2) and agreed with all of them:
+0 disagreements. Ulzhan relayed the result in the chat; the agent only wrote
+`checked_by = Gulmira` into the 23 `kk` rows of `data/test/messages.csv` (no other field
+or row changed, checked by a script). With the Russian check (W-U1 entry, 23 of 23), 46 of
+73 test labels are now checked; the 27 English and mixed labels are split between Gulmira
+and Ulzhan (PR #13).
+
+**D-U10 (2026-12-05, Ulzhan). First half of the English test labels: 11 agreed, 2 unsure.**
+Split agreed with Gulmira: Ulzhan checks en-002 … en-020 (13 rows), Gulmira en-022 …
+en-037 (14 rows). Ulzhan checked her 13 rows herself and told the agent only ids and
+decisions (no screenshots, the lesson of W-U1): 11 agreed (`checked_by = Ulzhan`);
+**en-002 and en-005 unsure**: `checked_by` stays empty and her reason is added to `notes`
+(one is only emojis, the other random characters; both are labelled by Tomiris, and
+Ulzhan was not sure they are legitimate rather than spam or bait). Labels are not
+changed by the checker. The team decides these two before the test run: keep the label,
+change it (by Tomiris, the labeller), or report them apart as edge cases.
+
+**D-U11 (2026-12-05, Ulzhan). Second half of the English test labels checked by Gulmira:
+14 of 14 agreed.** Gulmira checked en-022 … en-037 (labelled by Tomiris) and agreed with all
+of them: 0 disagreements. Ulzhan relayed the result in the chat; the agent only wrote
+`checked_by = Gulmira` into those 14 rows (no other field or row changed, checked by a
+script). Test-set status: 71 of 73 labels checked by a second person (ru 23/23 by Ulzhan,
+kk 23/23 and en 14/14 by Gulmira, en 11/13 by Ulzhan); open: en-002 and en-005 (D-U10).
