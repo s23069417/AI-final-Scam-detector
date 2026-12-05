@@ -450,6 +450,19 @@ wording would mostly show whether the model recognises these two specific messag
 whether the rule generalises. Both examples replaced with the general rule only, no dev
 content, as `PROMPT_VERSION v3`. See **W-T5**.
 
+**D-T9 (2026-12-05, Tomiris, resolving D-U10). `en-002` and `en-005` stay `legitimate`, flagged as edge cases.**
+Ulzhan's second check (D-U10) was unsure whether an emoji-only message (`en-002`) and a
+gibberish message (`en-005`) are really `legitimate` rather than spam or bait. As the
+labeller, my call: both were written on purpose as edge cases testing that the system does
+not crash or hallucinate a signal on content-free input (see each row's original `notes` in
+`data/raw/en.csv`), not as examples of real scam patterns — an emoji combination or random
+keyboard mashing, with no request, link or claim in it, gives the agent nothing a
+`"suspicious"`/`"scam"` verdict could be grounded in. Labels unchanged; `data/raw/en.csv`'s
+`notes` for both rows now record this decision. I did not edit `data/test/messages.csv`
+myself (CLAUDE.md rule 3) — asking Gulmira or Ulzhan to set `checked_by` for these two rows
+to confirm resolved, same as the script-only edits in D-U9/D-U10/D-U11, and append the same
+note.
+
 **W-U1 (2026-12-02, Ulzhan). The coding agent was shown test messages in screenshots.**
 While checking the Russian test labels in Excel, Ulzhan sent the agent two screenshots
 of `data/test/messages.csv`: the first showed the beginnings of the 27 English and mixed
