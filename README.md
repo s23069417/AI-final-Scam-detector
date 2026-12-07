@@ -23,6 +23,55 @@ The verdict logic then combines the LLM's label with the tool signals: signals s
 label (a code request is never "legitimate"), and the LLM may cite only signals a tool really found.
 If the API is unavailable, a rules-only verdict is returned.
 
+### One analysis, step by step (`agent.py`)
+
+1. The message is checked: an empty message or one longer than 5000 characters is
+   rejected before any LLM call (it is never cut silently).
+2. The LLM gets the message, the three tools and a `submit_verdict` tool with a strict schema:
+   a label, the ids of the signals that support it, and a short rationale.
+3. The LLM calls tools, reads their signals and calls `submit_verdict`. At most 6 LLM calls;
+   if it answers with plain text, it is reminded once to give a verdict.
+4. Tools the LLM did not call still run after the loop, so the safety floor always sees every
+   signal, even if a message talked the LLM out of checking.
+5. `verdict.combine()` makes the final label (below). Each verdict also records LLM calls,
+   tokens, time and which tools the LLM chose (`stats`).
+
+The loop is written by hand (no SDK tool runner) so that every line can be explained and the
+statistics can be collected. Settings: `SCAM_MODEL` (default `claude-haiku-5-5`) and
+`SCAM_EFFORT` (default `medium`) in `.env`.
+
+### Safety floor and grounded citations (`verdict.py`)
+
+Every signal has a severity (see PLAN.md). The signals set the lowest label allowed:
+
+| Signals found | Lowest label |
+|---|---|
+| a high signal (code, card data or money transfer request, look-alike domain) plus another high or medium one | `scam` |
+| one high signal, or two different medium ones (urgency, threat, short link, IP link) | `suspicious` |
+| anything else (low signals such as a risky domain are only shown) | `legitimate` |
+
+The floor only raises the LLM's label, never lowers it; `raised_by_floor` shows when it did.
+Signal ids the LLM cites but no tool found are dropped and counted (`ungrounded_ids`);
+`groundedness` is the share of cited ids that are real.
+
+The request and urgency detectors (`detectors/`) understand negation: a bank's own warning
+"никому не сообщайте код" is not a code request.
+
+### When the LLM gives no verdict
+
+The agent then answers with rules only (`"source": "rules_fallback"`, label = the safety floor)
+and says why in `error`:
+
+| `error` | What happened |
+|---|---|
+| `api_unavailable: <error type>` | no connection, rate limit or server error (5xx); the type of the cause is kept, e.g. `APIConnectionError from TypeError` (D-G1) |
+| `llm_stopped: refusal` / `llm_stopped: max_tokens` | the model refused or ran out of tokens |
+| `no_verdict` | only text, even after the reminder |
+| `turn_limit` | no verdict within 6 LLM calls |
+
+A wrong key, an unknown model or a bad request are not hidden: they raise an error, so a
+broken setup cannot pass as a rules-only evaluation.
+
 ## Setup
 
 Requires Python 3.10+ and an Anthropic API key (paid; one full evaluation run costs under $1).
@@ -90,7 +139,7 @@ scam_detector/
                      official_domains.txt (list of official bank / government domains)
   agent.py           the LLM agent loop
   verdict.py         safety floor and grounded citations
-  prompts.py         system prompt (draft)
+  prompts.py         system prompt (v3)
   __main__.py        command line
 eval/
   dataset.py         CSV format of the labelled messages and its checks
