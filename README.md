@@ -74,6 +74,13 @@ Baselines (PLAN.md): the same command with `--system keywords` (scam if any typi
 word appears; no API, free) or `--system llm_only` (the agent's model, one request, no
 tools, no safety floor). Run all three on the same split to fill the results table.
 
+```bash
+python -m eval.report --split test --out results.md   # Markdown tables, latest run of each system
+```
+
+`eval.report` puts the three systems side by side on the messages that every system
+answered, with accuracy by language and by origin of the text.
+
 `eval.run` prints accuracy, missed-scam rate, false-alarm rate and groundedness (overall and
 per language), plus rejected messages, rules-only fallbacks, LLM calls, time and tokens per
 message. Per-message results go to `eval/results/*.jsonl` (git-ignored); they contain ids
@@ -99,6 +106,7 @@ eval/
   metrics.py         accuracy, missed scams, false alarms, groundedness, cost
   run.py             python -m eval.run: run a system over dev or test
   baselines.py       keyword baseline and LLM-only baseline
+  report.py          python -m eval.report: results tables for the README
 data/                labelled messages (rules in data/README.md)
 tests/               pytest tests and the fake client
 ```

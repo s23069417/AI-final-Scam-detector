@@ -522,3 +522,15 @@ scam → suspicious (still correct); the other 28 unchanged.
 For the report: v3 was written to fix errors found on this same dev set, so a high dev score
 is expected and is not the result. 31 messages is small, and one run of the model can
 differ from the next. The headline numbers come from the single test run after the freeze.
+
+**D-U13 (2026-12-07, Ulzhan). The results table compares systems on the same messages.**
+`python -m eval.report --split test` takes the latest result file of each system and writes
+Markdown tables for the README: one row per system (accuracy, missed scams, false alarms,
+groundedness, LLM calls, time, tokens) and accuracy by language and by origin. Quality is
+computed only on messages that every system answered, so a system is never compared on a
+different subset (D-U6); the number left out is printed above the tables. Cost and time use
+all rows. Checked on the dev files of D-U8: the numbers match exactly.
+After Gulmira's review of PR #18: the heading takes the split from the file names (files
+from different splits are refused), and the token column is labelled "(total)". Because the
+report takes the newest file of each system, the test set is run **exactly once per system**:
+no `--limit` trial on test, or the trial would replace the real run.
