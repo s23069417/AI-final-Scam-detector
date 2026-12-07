@@ -70,3 +70,23 @@ def test_command_line_writes_markdown(tmp_path, capsys):
 
 def test_command_line_without_files(tmp_path):
     assert main(["--split", "test", "--results", str(tmp_path)]) == 1
+
+
+def test_heading_takes_the_split_from_the_file_names(tmp_path, capsys):
+    paths = []
+    for name, rows in runs().items():
+        path = tmp_path / f"{name}-dev-20261202-150000.jsonl"
+        path.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+        paths.append(str(path))
+    assert main(paths) == 0  # --split is left at its default, "test"
+    out = capsys.readouterr().out
+    assert "### Results on the dev set" in out
+    assert "tokens in / out (total)" in out
+
+
+def test_files_from_different_splits_are_refused(tmp_path):
+    a = tmp_path / "agent-dev-20261202-150000.jsonl"
+    b = tmp_path / "keywords-test-20261208-150000.jsonl"
+    for path in (a, b):
+        path.write_text(json.dumps(row("a", "scam", "scam")), encoding="utf-8")
+    assert main([str(a), str(b)]) == 1

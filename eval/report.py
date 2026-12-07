@@ -36,6 +36,11 @@ def load_results(path: Path) -> Results:
         return [json.loads(line) for line in f if line.strip()]
 
 
+def split_name(path: Path) -> str:
+    """eval/results/llm_only-test-20261208-101500.jsonl -> "test"."""
+    return path.name.rsplit("-", 3)[1]
+
+
 def system_name(path: Path) -> str:
     """eval/results/llm_only-test-20261208-101500.jsonl -> "llm_only"."""
     return path.name.rsplit("-", 3)[0]
@@ -78,7 +83,7 @@ def build_report(runs: dict[str, Results], split: str) -> str:
         f"({total - len(common)} left out: no LLM answer in at least one system, D-U6).",
         "",
         "| system | model / prompt | accuracy | missed scams | false alarms | groundedness "
-        "| LLM calls / msg | s / msg | tokens in / out |",
+        "| LLM calls / msg | s / msg | tokens in / out (total) |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for name in systems:
@@ -131,8 +136,13 @@ def main(argv: list[str] | None = None) -> int:
     if not files:
         print(f"No result files for the {args.split} set in {args.results}", file=sys.stderr)
         return 1
+    # The heading names the split the files really come from, not the --split default.
+    splits = sorted({split_name(p) for p in files.values()})
+    if len(splits) > 1:
+        print(f"The files come from different splits: {', '.join(splits)}", file=sys.stderr)
+        return 1
     runs = {name: load_results(path) for name, path in files.items()}
-    report = build_report(runs, args.split)
+    report = build_report(runs, splits[0])
     print("Files: " + ", ".join(p.name for p in files.values()), file=sys.stderr)
     print(report)
     if args.out:
