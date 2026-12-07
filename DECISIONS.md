@@ -500,3 +500,11 @@ of them: 0 disagreements. Ulzhan relayed the result in the chat; the agent only 
 `checked_by = Gulmira` into those 14 rows (no other field or row changed, checked by a
 script). Test-set status: 71 of 73 labels checked by a second person (ru 23/23 by Ulzhan,
 kk 23/23 and en 14/14 by Gulmira, en 11/13 by Ulzhan); open: en-002 and en-005 (D-U10).
+
+**D-U12 (2026-12-07, Ulzhan). en-002 and en-005 resolved: all 73 test labels are checked.**
+Tomiris, the labeller, explained (D-T9, in PR #12) that both rows are deliberate edge cases
+(emoji only; random characters) with no request, link or claim, so they stay `legitimate`.
+Ulzhan read the explanation and agrees. The agent set `checked_by = Ulzhan` for the two rows
+and added "resolved: Ulzhan agrees after Tomiris's explanation (D-T9)" to their `notes`;
+labels and texts unchanged (checked by a script). Every test label is now checked by a
+person other than its labeller; nothing blocks the test run after the prompt freeze.
