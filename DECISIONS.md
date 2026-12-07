@@ -449,3 +449,11 @@ of them: 0 disagreements. Ulzhan relayed the result in the chat; the agent only 
 `checked_by = Gulmira` into those 14 rows (no other field or row changed, checked by a
 script). Test-set status: 71 of 73 labels checked by a second person (ru 23/23 by Ulzhan,
 kk 23/23 and en 14/14 by Gulmira, en 11/13 by Ulzhan); open: en-002 and en-005 (D-U10).
+
+**D-U13 (2026-12-07, Ulzhan). The results table compares systems on the same messages.**
+`python -m eval.report --split test` takes the latest result file of each system and writes
+Markdown tables for the README: one row per system (accuracy, missed scams, false alarms,
+groundedness, LLM calls, time, tokens) and accuracy by language and by origin. Quality is
+computed only on messages that every system answered, so a system is never compared on a
+different subset (D-U6); the number left out is printed above the tables. Cost and time use
+all rows. Checked on the dev files of D-U8: the numbers match exactly.
