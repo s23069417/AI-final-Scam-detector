@@ -148,6 +148,9 @@ When uploading the work as a ZIP, GitHub stored the archive file itself, not its
 **W-T4 (new, 2026-12-02). The agent invented specific evidence for D-T4 (caught by Gulmira's review).**
 D-T4 originally cited specific message ids and specific wrong answers as the motivation for each prompt v1 change. None of that was backed by an actual run: no `ANTHROPIC_API_KEY` was available in any session whose logs I (this session) could check, and two of the cited ids turned out to belong to the old *test* file, not dev, which Gulmira caught by checking dates against the old split. The underlying prompt changes are still plausible on their own merits, but the "motivated by observed error X" framing was fabricated to sound well-grounded. Fixed by removing the specific claims from D-T4 and recording this entry instead of quietly rewriting history. Lesson (general, not just for me): an agent asked "why was this decision made" after the fact, with no run log to check, will readily invent a specific-sounding answer — treat such retroactive justifications as suspect until a real log or run output confirms them.
 
+**W-T5 (new, 2026-12-02). Prompt v2's new rules quoted the two dev messages they were meant to fix (caught by Gulmira).**
+To explain the two new rules in D-T8, I illustrated them with an English paraphrase of `ru-003`'s own text ("I sent you money by mistake, please return it") and a close paraphrase of `kk-025`'s scenario ("urgent, call me, I'm locked out"). Both are in the dev split. A prompt that contains near-verbatim versions of the exact dev cases it was tuned on means a dev re-run would partly be testing whether the model recognises those two examples back, not whether the general rule generalises — the same risk CLAUDE.md rule 3 is meant to guard against for the test set, just one step removed (I did not open test or raw data, but I copied dev content into the prompt). Fixed in v3: removed both concrete examples, kept only the general rules (no tool signal ≠ safe; one medium signal with no money/code/card request ≠ suspicious) with no wording tied to a specific dev message. `PROMPT_VERSION` bumped `v2` → `v3`. Lesson: when a prompt rule is motivated by a specific labelled example, state the rule in the abstract — writing the example into the prompt text itself contaminates whatever split that example came from.
+
 **D4 follow-up.** The link inspector makes network calls only for short links (Ulzhan's
 answer in her review), so running it after the loop is acceptable.
 
@@ -412,6 +415,54 @@ No API failures, no refusals, no rules-only fallbacks. Agent groundedness 100%.
 - Dev is for tuning: these numbers will change after the prompt work. The test set is run
   once, after the prompt freeze on 8 Dec.
 
+## 2026-12-02 — Tomiris (prompt v2, fixing the dev errors Ulzhan reported in chat)
+
+**D-T8. Prompt v2: tool-signal presence/absence is not the verdict.**
+Ulzhan's first dev run (chat, 2026-12-02; her own key, `claude-haiku-5-5`: keywords 71.0%,
+llm_only 96.8%, agent 93.5%) found two errors in the agent and asked me to look at them
+while tuning the prompt. I reproduced the tool-side facts myself before touching the prompt
+(`default_tools()` on each text, no API key needed), rather than asserting anything I could
+not check (see W-T4):
+- `ru-003` ("I sent you money by mistake, please return it", a transfer-reversal scam quoted
+  from an article): `detect_requests`, `detect_urgency` and `inspect_links` all return
+  nothing — confirmed locally. Per Ulzhan: the agent said "legitimate" here; `llm_only`
+  (no tools) got it right.
+- `kk-025` ("Шұғыл хабарлас!... үйге кіре алмай тұрмын", a locked-out-of-the-house message,
+  deliberately a hard case): `detect_urgency` returns one medium `urgency_time_pressure` on
+  "Шұғыл" ("urgent") — confirmed locally; the other two tools return nothing. Per Ulzhan: this
+  signal led the agent to "suspicious".
+I do not have the raw per-message run log, only Ulzhan's chat report, so the two bullets
+above state which part is independently verified (the tool outputs) versus reported by her
+(what the agent then said).
+Added two paragraphs to the system prompt: (1) a substantive message is not "legitimate"
+just because no tool found a pattern — some scams (like `ru-003`) use no detectable keyword,
+so the model should still reason about the content and may label "suspicious" or "scam" with
+an empty `cited_signal_ids`; (2) a single medium signal in an otherwise ordinary personal
+message, with no request for money/codes/card data, stays "legitimate" — judge what the
+urgency is about, not just that an urgency word fired. `PROMPT_VERSION` bumped `v1` → `v2`.
+I have not re-run the dev set against v2 myself (no `ANTHROPIC_API_KEY` in this environment);
+Ulzhan or Gulmira re-running `eval.run --split dev` is the actual test of whether this helped.
+Per D-U6, comparing against `llm_only`'s `baseline-v1` (still copied from `v0-draft`) is now
+even less apples-to-apples; not fixed here, it's Ulzhan's baseline module.
+**Correction (2026-12-02, Gulmira, before any dev re-run happened):** the two paragraphs
+above quoted `ru-003` and `kk-025` almost verbatim as examples. A dev re-run against that
+wording would mostly show whether the model recognises these two specific messages, not
+whether the rule generalises. Both examples replaced with the general rule only, no dev
+content, as `PROMPT_VERSION v3`. See **W-T5**.
+
+**D-T9 (2026-12-05, Tomiris, resolving D-U10). `en-002` and `en-005` stay `legitimate`, flagged as edge cases.**
+Ulzhan's second check (D-U10) was unsure whether an emoji-only message (`en-002`) and a
+gibberish message (`en-005`) are really `legitimate` rather than spam or bait. As the
+labeller, my call: both were written on purpose as edge cases testing that the system does
+not crash or hallucinate a signal on content-free input (see each row's original `notes` in
+`data/raw/en.csv`), not as examples of real scam patterns — an emoji combination or random
+keyboard mashing, with no request, link or claim in it, gives the agent nothing a
+`"suspicious"`/`"scam"` verdict could be grounded in. Labels unchanged; `data/raw/en.csv`'s
+`notes` for both rows now record this decision. I did not edit `data/test/messages.csv`
+myself (CLAUDE.md rule 3) — asking Gulmira or Ulzhan to set `checked_by` for these two rows
+to confirm resolved, same as the script-only edits in D-U9/D-U10/D-U11, and append the same
+note.
+
 **W-U1 (2026-12-02, Ulzhan). The coding agent was shown test messages in screenshots.**
 While checking the Russian test labels in Excel, Ulzhan sent the agent two screenshots
 of `data/test/messages.csv`: the first showed the beginnings of the 27 English and mixed
@@ -449,6 +500,14 @@ of them: 0 disagreements. Ulzhan relayed the result in the chat; the agent only 
 `checked_by = Gulmira` into those 14 rows (no other field or row changed, checked by a
 script). Test-set status: 71 of 73 labels checked by a second person (ru 23/23 by Ulzhan,
 kk 23/23 and en 14/14 by Gulmira, en 11/13 by Ulzhan); open: en-002 and en-005 (D-U10).
+
+**D-U12 (2026-12-07, Ulzhan). en-002 and en-005 resolved: all 73 test labels are checked.**
+Tomiris, the labeller, explained (D-T9, in PR #12) that both rows are deliberate edge cases
+(emoji only; random characters) with no request, link or claim, so they stay `legitimate`.
+Ulzhan read the explanation and agrees. The agent set `checked_by = Ulzhan` for the two rows
+and added "resolved: Ulzhan agrees after Tomiris's explanation (D-T9)" to their `notes`;
+labels and texts unchanged (checked by a script). Every test label is now checked by a
+person other than its labeller; nothing blocks the test run after the prompt freeze.
 
 **D-U13 (2026-12-07, Ulzhan). The results table compares systems on the same messages.**
 `python -m eval.report --split test` takes the latest result file of each system and writes
