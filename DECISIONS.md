@@ -508,3 +508,17 @@ Ulzhan read the explanation and agrees. The agent set `checked_by = Ulzhan` for 
 and added "resolved: Ulzhan agrees after Tomiris's explanation (D-T9)" to their `notes`;
 labels and texts unchanged (checked by a script). Every test label is now checked by a
 person other than its labeller; nothing blocks the test run after the prompt freeze.
+
+## 2026-12-05 — Gulmira (dev run with prompt v3, with Claude Code)
+
+**D-G3. Dev run with prompt v3 (PR #12), same setup as D-U8.**
+`python -m eval.run --split dev --offline`, model `claude-haiku-5-5`, Gulmira's key, prompt
+`v3` from PR #12 merged onto main in a temporary copy; cost about $0.02. Result file:
+`eval/results/agent-dev-20261205-094226.jsonl` (ids, labels and numbers only, checked by a
+script against the dev texts). Agent: **31/31 correct**, no missed scams, no false alarms,
+groundedness 100%, no API failures, refusals or floor raises. Against the v1 run (D-U8):
+`ru-003` legitimate → suspicious (fixed), `kk-025` suspicious → legitimate (fixed), `en-017`
+scam → suspicious (still correct); the other 28 unchanged.
+For the report: v3 was written to fix errors found on this same dev set, so a high dev score
+is expected and is not the result. 31 messages is small, and one run of the model can
+differ from the next. The headline numbers come from the single test run after the freeze.
