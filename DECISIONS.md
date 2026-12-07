@@ -530,3 +530,7 @@ groundedness, LLM calls, time, tokens) and accuracy by language and by origin. Q
 computed only on messages that every system answered, so a system is never compared on a
 different subset (D-U6); the number left out is printed above the tables. Cost and time use
 all rows. Checked on the dev files of D-U8: the numbers match exactly.
+After Gulmira's review of PR #18: the heading takes the split from the file names (files
+from different splits are refused), and the token column is labelled "(total)". Because the
+report takes the newest file of each system, the test set is run **exactly once per system**:
+no `--limit` trial on test, or the trial would replace the real run.
