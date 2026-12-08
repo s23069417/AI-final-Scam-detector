@@ -314,6 +314,11 @@ Update, same day: 11 of the 16 legitimate Russian messages are drafts by Gulmira
 checked and labelled them. The agent also wrote the detectors, so these messages may be
 too easy for them and the Russian false-alarm rate may be too low.
 Agreed by Gulmira and Ulzhan; Tomiris has not answered yet.
+**Agreed by Tomiris (2026-12-09):** same limitation applies to my English messages for the
+same reason — I wrote both the prompt/detector-facing edge cases and the legitimate ones, so
+`origin: agent_draft` English legitimate messages (D-T6) may also be easier than real ones,
+and the English false-alarm rate is indicative only, same as Kazakh and Russian. The report
+should state this per-language limitation for all three, not single out Russian.
 
 **W-G4. The coding agent was shown 7 Kazakh messages while approving PR #6.**
 Gulmira's agent reviewed PR #6 with scripts that printed metadata only, and told Ulzhan it
