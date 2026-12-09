@@ -630,9 +630,12 @@ The two differences:
 - `en-019` (Ulzhan 0, Gulmira 1): the only wrong verdict among the 20. The LLM itself said
   legitimate and explained that the amount is a completed transfer, but the safety floor
   raised it to suspicious because the detector matched "transfer" in a notification.
-  Gulmira's note: the `transfer_request` signal is false (a completed transfer, not a
-  request), so raising the label was not justified.
-- `ru-025` (Ulzhan 1, Gulmira 2): right verdict; no tool signal was listed for it.
+  Both raters: the `transfer_request` signal is false (a completed transfer, not a request).
+  Gulmira: so raising the label was not justified (1). Ulzhan: the final verdict is wrong,
+  and by the scale a wrong verdict is 0 even if the rationale itself is logical.
+- `ru-025` (Ulzhan 1, Gulmira 2): right verdict. Ulzhan: the rationale is general ("a typical
+  phishing scheme") and does not name the concrete signs in the text, the link and the
+  24-hour pressure, so 1, not 2.
 What it means: the explanations are clear and name real signs; the weak point is the
 transfer detector on bank notifications (a past transfer is not a request), the same
 error that caused the agent's false alarm in D-U15. Not fixed: the code is frozen.
