@@ -559,3 +559,43 @@ The keyword and LLM-only test runs were made earlier today (09:49 and 09:51, one
 agent's first test run was stopped on purpose after a few messages, before it wrote any
 file, when Gulmira pointed out that explanations were not saved; so the agent is still run
 on test exactly once (D-U13). That stopped start cost a few cents and produced no result.
+
+**D-U15 (2026-12-09, Ulzhan). The test run: once per system, after the freeze.**
+On `main` at `1ebe41f` (after PRs #19–#21; prompts `v3` and `baseline-v1` frozen), plus the
+`--explanations` option of D-U14, which does not change answers. Model `claude-haiku-5-5`,
+`--offline` (as D-U8), Ulzhan's own API key. Commands, each run exactly once:
+`python -m eval.run --system keywords|llm_only|agent --split test --prompts-frozen --offline`
+(the agent with `--explanations`). Files: `eval/results/keywords-test-20261209-094927.jsonl`,
+`llm_only-test-20261209-095109.jsonl`, `agent-test-20261209-095805.jsonl`, committed with
+`git add -f`; ids, labels and numbers only (checked by a script: longest field 37 characters,
+no message text). The explanations file is not committed (D-U14).
+No API failures, no refusals, no rules-only fallbacks, no rejected messages in any run.
+
+| system | accuracy | missed scams | false alarms | groundedness | LLM calls / msg | s / msg |
+|---|---|---|---|---|---|---|
+| agent (v3) | 93.2% (68/73) | 2.7% (1/37) | 11.1% (4/36) | 100% | 2.00 | 3.3 |
+| llm_only (baseline-v1) | 93.2% (68/73) | 0.0% (0/37) | 13.9% (5/36) | — | 1.00 | 1.4 |
+| keywords | 80.8% (59/73) | 13.5% (5/37) | 25.0% (9/36) | — | 0 | 0 |
+
+Errors (ids only; gold → answer):
+- agent: `ru-032` scam → legitimate (from an article; no tool found a signal);
+  `en-019` legitimate → suspicious (the LLM said legitimate; the safety floor raised it
+  because of a `transfer_request` signal); `en-025`, `en-037`, `kk-026` legitimate →
+  suspicious (the LLM's own label, no tool signal).
+- llm_only: `en-002`, `en-025`, `en-037`, `kk-026`, `ru-019` legitimate → suspicious.
+- keywords: 5 missed scams (`kk-007`, `kk-010`, `ru-023`, `ru-030`, `ru-032`) and 9 false
+  alarms (`en-011`, `en-012`, `en-019`, `en-022`, `en-031`, `kk-019`, `kk-022`, `kk-026`, `ru-016`).
+
+What it means:
+- On test the agent is **not more accurate** than the same model without tools; it uses
+  about seven times more input tokens (320k vs 43k) and more than twice the time. This is
+  the same picture as on dev (D-U8), and we report it as it is.
+- What the agent adds is traceability: every warning it names points to a span a tool
+  found (groundedness 100%), and a code request can never be called legitimate (the floor).
+  The floor also costs one false alarm here (`en-019`).
+- The agent's only missed scam (`ru-032`) is the same kind of error as `ru-003` on dev:
+  no tool signal, and the model trusted that. `llm_only` caught it.
+- Three of the false alarms (`en-025`, `en-037`, `kk-026`) are shared by both LLM systems,
+  so they come from the model, not from the tools.
+- 73 messages, one run: a difference of one message is not a conclusion. By origin: 59
+  agent-drafted, 8 from articles, 6 human; the article group is too small to compare (D-G2).
