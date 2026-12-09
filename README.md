@@ -213,6 +213,9 @@ scam_detector/
   agent.py           the LLM agent loop
   verdict.py         safety floor and grounded citations
   prompts.py         system prompt (v3)
+  explain.py         the text the user sees: verdict, warning signs with evidence, advice
+  app.py             web interface (Flask)
+  templates/         the web page (index.html)
   __main__.py        command line
 eval/
   dataset.py         CSV format of the labelled messages and its checks
@@ -225,10 +228,12 @@ eval/
   pick_explanations.py  the 20 ids whose explanations are rated
 data/                labelled messages (rules in data/README.md)
 tests/               pytest tests and the fake client
+agent-logs/          extracts of each member's Claude Code sessions
 ```
 
 ## Third-party components
 
 - [Anthropic Python SDK](https://github.com/anthropics/anthropic-sdk-python) (MIT)
+- [Flask](https://flask.palletsprojects.com) (BSD-3-Clause)
 - [python-dotenv](https://github.com/theskumar/python-dotenv) (BSD-3-Clause)
 - [pytest](https://pytest.org) (MIT)
