@@ -28,6 +28,7 @@ import json
 import os
 import sys
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable
 
@@ -37,14 +38,22 @@ from eval.metrics import format_table
 from eval.split import DATA_DIR
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
+# A subfolder, so eval.report (which reads results/*-<split>-*.jsonl) never picks these up.
+EXPLANATIONS_DIR_NAME = "explanations"
 
 Prediction = dict[str, Any]
 PredictFunction = Callable[[str], Prediction]
 
 
-def agent_system(agent: Any = None) -> PredictFunction:
-    """The product: the LLM agent with its tools (scam_detector/agent.py)."""
+def agent_system(agent: Any = None, *, explanations: bool = False) -> PredictFunction:
+    """The product: the LLM agent with its tools (scam_detector/agent.py).
+
+    With explanations=True every prediction also holds "explanation": what the
+    user would see (explain.build). It contains parts of the message text, so
+    main() moves it out of the results file into a separate, git-ignored file.
+    """
     from scam_detector.agent import InvalidMessageError, ScamAgent
+    from scam_detector.explain import build
 
     agent = agent or ScamAgent()
 
@@ -55,7 +64,9 @@ def agent_system(agent: Any = None) -> PredictFunction:
             return {"label": "rejected", "error": str(exc)}
         stats = verdict.stats
         llm_answered = verdict.source == "agent"
+        extra = {"explanation": asdict(build(verdict))} if explanations else {}
         return {
+            **extra,
             "label": verdict.label,
             "source": verdict.source,
             "error": verdict.error,
@@ -128,9 +139,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="required for the test set: prompts are frozen (PLAN.md section 4)",
     )
+    parser.add_argument(
+        "--explanations",
+        action="store_true",
+        help="agent only: also save what the user would see, for rating (git-ignored file)",
+    )
     parser.add_argument("--data", type=Path, default=DATA_DIR)
     parser.add_argument("--results", type=Path, default=RESULTS_DIR)
     args = parser.parse_args(argv)
+
+    if args.explanations and args.system != "agent":
+        print("--explanations works only with --system agent.", file=sys.stderr)
+        return 1
 
     if args.split == "test" and not args.prompts_frozen:
         print(
@@ -151,15 +171,24 @@ def main(argv: list[str] | None = None) -> int:
     from dotenv import load_dotenv
 
     load_dotenv()  # ANTHROPIC_API_KEY and SCAM_MODEL from .env, never from the code
-    predict = SYSTEMS[args.system]()
+    predict = agent_system(explanations=True) if args.explanations else SYSTEMS[args.system]()
     results = run_messages(
         messages, predict, progress=lambda line: print(line, end="\r", file=sys.stderr)
     )
+
+    # Explanations hold parts of the message text: they never go into the results file.
+    explanations = [
+        {"id": r["id"], **r.pop("explanation")} for r in results if "explanation" in r
+    ]
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
     out = args.results / f"{args.system}-{args.split}-{stamp}.jsonl"
     save_results(results, out)
     print(f"\n{args.system} on {args.split}: results in {out}\n")
+    if args.explanations:
+        explanations_out = args.results / EXPLANATIONS_DIR_NAME / out.name
+        save_results(explanations, explanations_out)
+        print(f"explanations (git-ignored, not printed) in {explanations_out}\n")
     print(format_table(results))
     return 0
 

@@ -539,3 +539,103 @@ After Gulmira's review of PR #18: the heading takes the split from the file name
 from different splits are refused), and the token column is labelled "(total)". Because the
 report takes the newest file of each system, the test set is run **exactly once per system**:
 no `--limit` trial on test, or the trial would replace the real run.
+
+## 2026-12-09 — Ulzhan (test run, with Claude Code)
+
+**D-U14 (2026-12-09, Ulzhan; proposed by Gulmira in the group chat). Explanations for rating
+are saved in the agent's test run; the 20 ids are fixed before the run.**
+PLAN.md asks for 20 explanations rated 0–2 by two people, but `eval.run` did not save them.
+`python -m eval.run --system agent --split test --prompts-frozen --offline --explanations`
+now also saves `explain.build()` of every message (what the user would see) to
+`eval/results/explanations/`. That folder is git-ignored and never printed, because the
+explanations contain parts of the test messages; the results file stays text-free.
+The answers of the system do not change, so the freeze is kept.
+The ids to rate are picked before anyone sees the answers, at random with seed 42,
+10 scam and 10 legitimate (`python -m eval.pick_explanations`, reads ids and labels only):
+- scam: en-006, en-010, en-026, en-028, kk-002, kk-005, kk-007, kk-012, kk-014, ru-025
+- legitimate: en-005, en-011, en-016, en-019, en-022, kk-023, kk-027, ru-009, ru-015, ru-017
+
+The keyword and LLM-only test runs were made earlier today (09:49 and 09:51, one each). The
+agent's first test run was stopped on purpose after a few messages, before it wrote any
+file, when Gulmira pointed out that explanations were not saved; so the agent is still run
+on test exactly once (D-U13). That stopped start cost a few cents and produced no result.
+
+**D-U15 (2026-12-09, Ulzhan). The test run: once per system, after the freeze.**
+On `main` at `1ebe41f` (after PRs #19–#21; prompts `v3` and `baseline-v1` frozen), plus the
+`--explanations` option of D-U14, which does not change answers. Model `claude-haiku-5-5`,
+`--offline` (as D-U8), Ulzhan's own API key. Commands, each run exactly once:
+`python -m eval.run --system keywords|llm_only|agent --split test --prompts-frozen --offline`
+(the agent with `--explanations`). Files: `eval/results/keywords-test-20261209-094927.jsonl`,
+`llm_only-test-20261209-095109.jsonl`, `agent-test-20261209-095805.jsonl`, committed with
+`git add -f`; ids, labels and numbers only (checked by a script: longest field 37 characters,
+no message text). The explanations file is not committed (D-U14).
+No API failures, no refusals, no rules-only fallbacks, no rejected messages in any run.
+
+| system | accuracy | missed scams | false alarms | groundedness | LLM calls / msg | s / msg |
+|---|---|---|---|---|---|---|
+| agent (v3) | 93.2% (68/73) | 2.7% (1/37) | 11.1% (4/36) | 100% | 2.00 | 3.3 |
+| llm_only (baseline-v1) | 93.2% (68/73) | 0.0% (0/37) | 13.9% (5/36) | — | 1.00 | 1.4 |
+| keywords | 80.8% (59/73) | 13.5% (5/37) | 25.0% (9/36) | — | 0 | 0 |
+
+Errors (ids only; gold → answer):
+- agent: `ru-032` scam → legitimate (from an article; no tool found a signal);
+  `en-019` legitimate → suspicious (the LLM said legitimate; the safety floor raised it
+  because of a `transfer_request` signal); `en-025`, `en-037`, `kk-026` legitimate →
+  suspicious (the LLM's own label, no tool signal).
+- llm_only: `en-002`, `en-025`, `en-037`, `kk-026`, `ru-019` legitimate → suspicious.
+- keywords: 5 missed scams (`kk-007`, `kk-010`, `ru-023`, `ru-030`, `ru-032`) and 9 false
+  alarms (`en-011`, `en-012`, `en-019`, `en-022`, `en-031`, `kk-019`, `kk-022`, `kk-026`, `ru-016`).
+
+What it means:
+- On test the agent is **not more accurate** than the same model without tools; it uses
+  about seven times more input tokens (320k vs 43k) and more than twice the time. This is
+  the same picture as on dev (D-U8), and we report it as it is.
+- What the agent adds is traceability: every warning it names points to a span a tool
+  found (groundedness 100%), and a code request can never be called legitimate (the floor).
+  The floor also costs one false alarm here (`en-019`).
+- The agent's only missed scam (`ru-032`) is the same kind of error as `ru-003` on dev:
+  no tool signal, and the model trusted that. `llm_only` caught it.
+- Three of the false alarms (`en-025`, `en-037`, `kk-026`) are shared by both LLM systems,
+  so they come from the model, not from the tools.
+- 73 messages, one run: a difference of one message is not a conclusion. By origin: 59
+  agent-drafted, 8 from articles, 6 human; the article group is too small to compare (D-G2).
+
+**D-U16 (2026-12-09, Ulzhan and Gulmira, group chat). The 0–2 scale for explanations,
+fixed before rating.**
+Raters: Ulzhan and Gulmira. Tomiris does not rate, because she wrote `explain.py` and the
+prompt. Each rates the 20 explanations of D-U14 alone, without seeing the other's scores;
+then we compare and compute the agreement. The explanations are shared privately, not in
+GitHub (they contain parts of the test messages).
+- **2**: the verdict is right, the explanation names concrete warning signs from the
+  message, and the advice fits.
+- **1**: mostly right, but the explanation is general (no concrete signs) or misses the
+  main warning sign.
+- **0**: the verdict is wrong, or the explanation misleads: it names a warning sign that is
+  not in the message, or gives harmful advice.
+
+**D-U17 (2026-12-09, Ulzhan). Explanation quality: the two ratings.**
+Ulzhan and Gulmira rated the 20 explanations of D-U14 separately on the scale of D-U16 and
+then sent their scores (ids and numbers only) to be compared.
+
+| | mean | 2 | 1 | 0 |
+|---|---|---|---|---|
+| Ulzhan | 1.85 | 18 | 1 | 1 |
+| Gulmira | 1.95 | 19 | 1 | 0 |
+| both | **1.90** | | | |
+
+Same score on 18 of 20 (90%), never more than 1 apart. Cohen's kappa 0.30 (linear weighted
+0.47). The kappa is low although the raters almost always agree, because nearly every score
+is 2, so agreement by chance is already high (86%); we report both numbers.
+The two differences:
+- `en-019` (Ulzhan 0, Gulmira 1): the only wrong verdict among the 20. The LLM itself said
+  legitimate and explained that the amount is a completed transfer, but the safety floor
+  raised it to suspicious because the detector matched "transfer" in a notification.
+  Both raters: the `transfer_request` signal is false (a completed transfer, not a request).
+  Gulmira: so raising the label was not justified (1). Ulzhan: the final verdict is wrong,
+  and by the scale a wrong verdict is 0 even if the rationale itself is logical.
+- `ru-025` (Ulzhan 1, Gulmira 2): right verdict. Ulzhan: the rationale is general ("a typical
+  phishing scheme") and does not name the concrete signs in the text, the link and the
+  24-hour pressure, so 1, not 2.
+What it means: the explanations are clear and name real signs; the weak point is the
+transfer detector on bank notifications (a past transfer is not a request), the same
+error that caused the agent's false alarm in D-U15. Not fixed: the code is frozen.
