@@ -6,7 +6,8 @@ It shows risk signals only; it does not prove fraud.
 
 Group 11, Narxoz University: Kabylkhanova Gulmira, Askar Ulzhan, Nurbolat Tomiris.
 
-> Work in progress towards v1.0 (code freeze 13 Dec 2026). See [PLAN.md](PLAN.md) and [DECISIONS.md](DECISIONS.md).
+> Version 1.0 (13 Dec 2026). How we built it: [PLAN.md](PLAN.md), [DECISIONS.md](DECISIONS.md)
+> and the agent logs in [agent-logs/](agent-logs/).
 
 ## How it works
 
@@ -95,6 +96,19 @@ python -m scam_detector "Служба безопасности банка. Ср�
 ```
 
 The verdict is printed as JSON (`label`, `signals`, `cited`, `rationale`, `stats`).
+
+Web interface (the same agent, with the explanation and advice in Russian):
+
+```bash
+flask --app scam_detector.app run --port 5050   # then open http://127.0.0.1:5050
+```
+
+On macOS the default port 5000 is taken by AirPlay (Control Center), hence `--port 5050`.
+
+Without `ANTHROPIC_API_KEY` in `.env` the command line stops with
+`Could not resolve authentication method`, and the web page shows the same text as
+"Unexpected error". A missing key is a setup error, not a reason to answer with rules only
+(see "When the LLM gives no verdict" above).
 
 ## Tests
 
