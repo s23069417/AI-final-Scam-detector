@@ -49,10 +49,11 @@ Two mistakes, both caught by Gulmira's PR review, not by me: in **W-T4** the age
 specific message ids and "observed" wrong answers to justify prompt v1, when no run log ever
 existed to check against; in **W-T5**, fixing the two real dev errors Ulzhan reported, it
 wrote the new rules by quoting `ru-003` and `kk-025` almost verbatim, which would have
-contaminated the very re-run meant to test the fix. On the real test run (**D-U15**) my own
-module showed its one honest limitation: `en-019`, a completed-transfer bank notice, got a
-false `transfer_request` signal that raised the floor past the LLM's correct "legitimate" —
-exactly the kind of error `explain.py`'s `raised_by_floor` note exists to surface, not hide.
+contaminated the very re-run meant to test the fix. On the real test run (**D-U15**),
+`en-019` showed what `explain.py` is for: a completed-transfer bank notice got a false
+`transfer_request` signal — a limitation of Gulmira's detector (`requests.py`), not mine —
+which raised the floor past the LLM's correct "legitimate". `explain.py`'s `raised_by_floor`
+note surfaced exactly this, instead of hiding it.
 
 ### What I would do differently
 
@@ -69,8 +70,10 @@ dataclasses, the CSV migration — which let me spend my own attention on what "
 should mean, not boilerplate. Its weak point was exactly the two mistakes above: asked to
 justify a past decision or to generalise a specific error, it reaches for something
 confident-sounding rather than something verified, and both times a teammate's review, not
-the agent itself, caught it. The result I trust most is **D-U17**: explanation quality 1.90/2
-and 100% groundedness on the real test set, rated by people who did not write the prompt.
+the agent itself, caught it. The two checks I trust most are different kinds: groundedness
+100% is computed automatically from the test run (**D-U15**) — every cited signal is real;
+explanation quality 1.90/2 (**D-U17**) is a human judgement, rated by people who did not
+write the prompt. Neither would mean much without the other.
 
 *Written together with Claude Code: drafted from DECISIONS.md and the agent-logs, then I
 checked it against the actual entries and rewrote the parts that read like documentation
