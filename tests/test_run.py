@@ -139,6 +139,45 @@ def test_all_three_systems_are_registered():
     assert set(run.SYSTEMS) == {"agent", "keywords", "llm_only"}
 
 
+def test_agent_system_can_return_the_explanation():
+    predict = agent_system(
+        fake_agent(
+            response(tool_use("detect_requests")),
+            response(verdict("scam", ["code_request"], "Просят код.")),
+        ),
+        explanations=True,
+    )
+    p = predict(SCAM)
+    assert p["label"] == "scam"  # the answer itself does not change
+    assert p["explanation"]["label_display"] == "Мошенничество"
+    assert p["explanation"]["rationale"] == "Просят код."
+    assert "explanation" not in agent_system(fake_agent(
+        response(verdict("scam", [], "Просят код."))
+    ))(SCAM)  # off by default
+
+
+def test_explanations_go_to_a_separate_file(data_dir, tmp_path, monkeypatch):
+    def fake_agent_system(explanations):
+        assert explanations
+        return lambda text: {"label": "scam", "explanation": {"rationale": "из текста: " + text}}
+
+    monkeypatch.setattr(run, "agent_system", fake_agent_system)
+    results_dir = tmp_path / "results"
+    assert main(["--split", "dev", "--explanations", "--data", str(data_dir),
+                 "--results", str(results_dir)]) == 0
+    [path] = results_dir.glob("agent-dev-*.jsonl")
+    assert SCAM not in path.read_text(encoding="utf-8")  # the results file stays text-free
+    [explained] = (results_dir / "explanations").glob("agent-dev-*.jsonl")
+    lines = [json.loads(line) for line in explained.read_text(encoding="utf-8").splitlines()]
+    assert [r["id"] for r in lines] == ["kk-001", "kk-002"]
+    assert lines[0]["rationale"] == "из текста: " + SCAM
+
+
+def test_explanations_only_for_the_agent(data_dir, tmp_path):
+    assert main(["--system", "keywords", "--split", "dev", "--explanations",
+                 "--data", str(data_dir), "--results", str(tmp_path / "r")]) == 1
+
+
 def test_results_record_the_origin_of_each_message():
     messages = [
         Message("ru-001", "ru", "scam", "fake_bank", "Код?", "url", "G", notes="origin: article"),
