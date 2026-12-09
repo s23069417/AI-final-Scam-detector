@@ -135,6 +135,54 @@ per language), plus rejected messages, rules-only fallbacks, LLM calls, time and
 message. Per-message results go to `eval/results/*.jsonl` (git-ignored); they contain ids
 and labels, never the message text. `suspicious` counts as `scam`, as in PLAN.md.
 
+For rating explanations (PLAN.md: 20 explanations, 0–2, two raters):
+`python -m eval.pick_explanations` prints the 20 ids to rate (seed 42, 10 scam + 10
+legitimate), and `--explanations` on the agent's run saves what the user would see to
+`eval/results/explanations/` (git-ignored: it contains parts of the messages).
+
+## Results
+
+Test set, run once per system on 9 Dec 2026 after the prompt freeze (`--offline`).
+Compared on **73 of 73** messages that every system answered (0 left out: no LLM answer in at least one system, D-U6).
+
+| system | model / prompt | accuracy | missed scams | false alarms | groundedness | LLM calls / msg | s / msg | tokens in / out (total) |
+|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 / v3 | 93.2% | 2.7% | 11.1% | 100.0% | 2.00 | 3.3 | 320255 / 29258 |
+| llm_only | claude-haiku-5-5 / baseline-v1 | 93.2% | 0.0% | 13.9% | — | 1.00 | 1.4 | 43156 / 7669 |
+| keywords | — | 80.8% | 13.5% | 25.0% | — | 0.00 | 0.0 | 0 / 0 |
+
+Accuracy by language (n = messages in the group):
+
+| language | n | agent | llm_only | keywords |
+|---|---|---|---|---|
+| en | 21 | 90.5% | 90.5% | 81.0% |
+| kk | 23 | 95.7% | 95.7% | 78.3% |
+| mixed | 6 | 83.3% | 83.3% | 83.3% |
+| ru | 23 | 95.7% | 95.7% | 82.6% |
+
+Accuracy by origin of the text (n = messages in the group):
+
+| origin of the text | n | agent | llm_only | keywords |
+|---|---|---|---|---|
+| agent_draft | 59 | 93.2% | 91.5% | 79.7% |
+| article | 8 | 87.5% | 100.0% | 75.0% |
+| human | 6 | 100.0% | 100.0% | 100.0% |
+
+Missed scams: scam messages labelled legitimate (the costly error). False alarms: legitimate messages labelled scam or suspicious. `suspicious` counts as scam.
+
+What the numbers say (details and the error ids in DECISIONS.md, D-U15):
+
+- The agent and the same model without tools (`llm_only`) are **equally accurate** on the
+  test set (68 of 73 each). The agent uses about seven times more input tokens and more than
+  twice the time. Both are far better than the keyword baseline.
+- The agent missed **one** scam (a message quoted from an article in which no tool found a
+  signal); `llm_only` missed none. One of the agent's four false alarms was caused by the
+  safety floor (a money-transfer request in a legitimate message), the others by the LLM.
+- Groundedness is 100%: the agent never cited a warning sign that a tool did not find.
+- The test set is small (73 messages; 6 mixed-language, 8 from articles), and 59 of the 73
+  were drafted with an AI assistant, so a difference of one or two messages is not a
+  conclusion (D-G2). One run; a second run of the same model can differ slightly.
+
 ## Project layout
 
 ```
@@ -156,6 +204,7 @@ eval/
   run.py             python -m eval.run: run a system over dev or test
   baselines.py       keyword baseline and LLM-only baseline
   report.py          python -m eval.report: results tables for the README
+  pick_explanations.py  the 20 ids whose explanations are rated
 data/                labelled messages (rules in data/README.md)
 tests/               pytest tests and the fake client
 ```
