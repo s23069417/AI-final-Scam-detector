@@ -539,3 +539,23 @@ After Gulmira's review of PR #18: the heading takes the split from the file name
 from different splits are refused), and the token column is labelled "(total)". Because the
 report takes the newest file of each system, the test set is run **exactly once per system**:
 no `--limit` trial on test, or the trial would replace the real run.
+
+## 2026-12-09 — Ulzhan (test run, with Claude Code)
+
+**D-U14 (2026-12-09, Ulzhan; proposed by Gulmira in the group chat). Explanations for rating
+are saved in the agent's test run; the 20 ids are fixed before the run.**
+PLAN.md asks for 20 explanations rated 0–2 by two people, but `eval.run` did not save them.
+`python -m eval.run --system agent --split test --prompts-frozen --offline --explanations`
+now also saves `explain.build()` of every message (what the user would see) to
+`eval/results/explanations/`. That folder is git-ignored and never printed, because the
+explanations contain parts of the test messages; the results file stays text-free.
+The answers of the system do not change, so the freeze is kept.
+The ids to rate are picked before anyone sees the answers, at random with seed 42,
+10 scam and 10 legitimate (`python -m eval.pick_explanations`, reads ids and labels only):
+- scam: en-006, en-010, en-026, en-028, kk-002, kk-005, kk-007, kk-012, kk-014, ru-025
+- legitimate: en-005, en-011, en-016, en-019, en-022, kk-023, kk-027, ru-009, ru-015, ru-017
+
+The keyword and LLM-only test runs were made earlier today (09:49 and 09:51, one each). The
+agent's first test run was stopped on purpose after a few messages, before it wrote any
+file, when Gulmira pointed out that explanations were not saved; so the agent is still run
+on test exactly once (D-U13). That stopped start cost a few cents and produced no result.
