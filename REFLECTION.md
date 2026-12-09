@@ -55,8 +55,9 @@ found evidence that Tomiris's agent had invented (W-T4). The result surprised me
 accurate than the same model without tools. Its value is that every warning points to real
 evidence and a code request is never called safe.
 
-*Drafted by Claude Code from DECISIONS.md, the agent logs and our chat; checked and
-corrected by Gulmira.*
+*Written together with Claude Code: the agent made the first draft from DECISIONS.md and the
+logs; Gulmira rewrote it in Russian, made the lesson on keys and test data stronger, asked
+for concrete review examples, and approved the final English text.*
 
 ## Ulzhan: link inspector, data format, evaluation and baselines
 
