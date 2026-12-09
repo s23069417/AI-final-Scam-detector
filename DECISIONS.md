@@ -639,3 +639,17 @@ The two differences:
 What it means: the explanations are clear and name real signs; the weak point is the
 transfer detector on bank notifications (a past transfer is not a request), the same
 error that caused the agent's false alarm in D-U15. Not fixed: the code is frozen.
+
+## 2026-12-09 — Gulmira (clean install check, with Claude Code)
+
+**D-G4 (2026-12-09, Gulmira). Clean install check before v1.0.**
+A fresh `git clone` of `main` at `6307b5f` into an empty folder, following README's Setup
+word for word (Anaconda's `python3` 3.13 to make `.venv`, then `pip install -r
+requirements.txt`): 301 tests pass; `eval.check_data` reads 104 messages without errors;
+`eval.report --split test` rebuilds the README results table exactly; `eval.pick_explanations`
+gives the 20 ids of D-U14. With a key, the command-line example answers `scam` from the agent
+(2 LLM calls, about 4.5 s) and the web interface answers a delivery message as safe.
+What README was missing, fixed in the same PR: how to start the web interface; that port
+5000 is taken by AirPlay on macOS (so `--port 5050`); what happens without a key (the command
+line stops, the web page shows "Unexpected error"). The "Work in progress" note is replaced
+by the v1.0 line. No code changed. The copied `.env` was deleted with the test folder.
