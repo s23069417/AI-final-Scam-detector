@@ -179,6 +179,10 @@ What the numbers say (details and the error ids in DECISIONS.md, D-U15):
   signal); `llm_only` missed none. One of the agent's four false alarms was caused by the
   safety floor (a money-transfer request in a legitimate message), the others by the LLM.
 - Groundedness is 100%: the agent never cited a warning sign that a tool did not find.
+- Explanation quality (20 explanations picked in advance, scale 0–2, two raters working
+  separately, D-U16): mean **1.90** (Ulzhan 1.85, Gulmira 1.95); the raters gave the same
+  score to 18 of 20 and never differed by more than 1 (Cohen's kappa 0.30, weighted 0.47:
+  low only because almost every score is 2, D-U17).
 - The test set is small (73 messages; 6 mixed-language, 8 from articles), and 59 of the 73
   were drafted with an AI assistant, so a difference of one or two messages is not a
   conclusion (D-G2). One run; a second run of the same model can differ slightly.

@@ -612,3 +612,28 @@ GitHub (they contain parts of the test messages).
   main warning sign.
 - **0**: the verdict is wrong, or the explanation misleads: it names a warning sign that is
   not in the message, or gives harmful advice.
+
+**D-U17 (2026-12-09, Ulzhan). Explanation quality: the two ratings.**
+Ulzhan and Gulmira rated the 20 explanations of D-U14 separately on the scale of D-U16 and
+then sent their scores (ids and numbers only) to be compared.
+
+| | mean | 2 | 1 | 0 |
+|---|---|---|---|---|
+| Ulzhan | 1.85 | 18 | 1 | 1 |
+| Gulmira | 1.95 | 19 | 1 | 0 |
+| both | **1.90** | | | |
+
+Same score on 18 of 20 (90%), never more than 1 apart. Cohen's kappa 0.30 (linear weighted
+0.47). The kappa is low although the raters almost always agree, because nearly every score
+is 2, so agreement by chance is already high (86%); we report both numbers.
+The two differences:
+- `en-019` (Ulzhan 0, Gulmira 1): the only wrong verdict among the 20. The LLM itself said
+  legitimate and explained that the amount is a completed transfer, but the safety floor
+  raised it to suspicious because the detector matched "transfer" in a notification. Both
+  raters agree the `transfer_request` signal is false here; they differ on whether a wrong
+  final verdict with a correct rationale is 0 or 1.
+- `ru-025` (Ulzhan 1, Gulmira 2): right verdict and a clear rationale, but no tool signal
+  was listed; Ulzhan counted that as "misses the main warning sign".
+What it means: the explanations are clear and name real signs; the weak point is the
+transfer detector on bank notifications (a past transfer is not a request), the same
+error that caused the agent's false alarm in D-U15. Not fixed: the code is frozen.
