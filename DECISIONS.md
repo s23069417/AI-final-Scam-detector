@@ -599,3 +599,16 @@ What it means:
   so they come from the model, not from the tools.
 - 73 messages, one run: a difference of one message is not a conclusion. By origin: 59
   agent-drafted, 8 from articles, 6 human; the article group is too small to compare (D-G2).
+
+**D-U16 (2026-12-09, Ulzhan and Gulmira, group chat). The 0–2 scale for explanations,
+fixed before rating.**
+Raters: Ulzhan and Gulmira. Tomiris does not rate, because she wrote `explain.py` and the
+prompt. Each rates the 20 explanations of D-U14 alone, without seeing the other's scores;
+then we compare and compute the agreement. The explanations are shared privately, not in
+GitHub (they contain parts of the test messages).
+- **2**: the verdict is right, the explanation names concrete warning signs from the
+  message, and the advice fits.
+- **1**: mostly right, but the explanation is general (no concrete signs) or misses the
+  main warning sign.
+- **0**: the verdict is wrong, or the explanation misleads: it names a warning sign that is
+  not in the message, or gives harmful advice.
