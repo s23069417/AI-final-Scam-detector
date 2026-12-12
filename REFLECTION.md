@@ -137,3 +137,14 @@ checked it against the actual entries and rewrote the parts that read like docum
 instead of my own account.*
 
 ## Group conclusion
+
+The most dangerous mistakes of our agents did not break any code, so no test caught them. The
+agents confidently wrote plausible things they did not know: bank domains (W8), evidence for a
+prompt change (W-T4), reasons for ratings nobody had given. Or they showed what should not be
+shown: an API key and test lines in the chat (W-G1, W-G2), dev messages inside a prompt (W-T5),
+test messages in a log (PR #7). The invented facts were found only by people, by checking an
+outside source or in another member's review, most of them by Gulmira. Some leaks the agent
+reported itself, but only after they had happened.
+
+Our conclusion: an agent can be trusted with the mechanics (code, tests, Git, runs). Facts,
+test data, keys and decisions must be checked by people, best by another member of the team.
