@@ -29,9 +29,10 @@ reported per origin, so a false origin would have made those numbers wrong.
 
 Small code mistakes were caught by tests and reviews: negation that was too broad (W1), a
 comma after the verb (W2), a floor rule that counted the wrong signals (W5). The serious ones
-were about safety, not code: the agent printed part of the test set (W-G1, W-G4) and once my
-API key in the chat (W-G2). I noticed them because the agent said so itself; I revoked the
-key the same day. An old library in Anaconda looked like a network failure (W-G3), which is
+were about safety, not code: the agent printed part of the test set (W-G1), was shown seven
+Kazakh messages when a GitHub page scrolled to the data file (W-G4), and once printed my API
+key in the chat (W-G2). I noticed them because the agent said so itself; I revoked the key
+the same day. An old library in Anaconda looked like a network failure (W-G3), which is
 why the fallback now names the real cause (D-G1). The test run showed two limits of my
 detectors: one missed scam with no known pattern (`ru-032`) and a "transfer done" bank
 notice taken for a transfer request (`en-019`).
@@ -51,9 +52,9 @@ Claude Code was a big help with little time and weak Russian: it wrote code I ca
 explain, and it kept the rules of CLAUDE.md even when I offered to send it test data. GitHub
 pull requests with one approval were slow at first, but they caught real errors: my review
 of PR #7 found labelled messages in a log before it reached `main`, and my review of PR #3
-found evidence that Tomiris's agent had invented (W-T4). The result surprised me: on the test set the agent was not more
-accurate than the same model without tools. Its value is that every warning points to real
-evidence and a code request is never called safe.
+found evidence that Tomiris's agent had invented (W-T4). The result surprised me: on the test
+set the agent was not more accurate than the same model without tools. Its value is that
+every warning points to real evidence and a code request is never called safe.
 
 *Written together with Claude Code: the agent made the first draft from DECISIONS.md and the
 logs; Gulmira rewrote it in Russian, made the lesson on keys and test data stronger, asked
