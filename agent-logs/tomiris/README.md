@@ -1,6 +1,6 @@
 # Tomiris's agent logs (Claude Code)
 
-Three sessions, two different computers:
+Three sessions, all on this same computer:
 
 - `01-2026-11-27-explain-ui-prompts-data.md`: `explain.py`, the Flask web app, prompt v1
   (D-T1–D-T5), the first 38 English/mixed/edge messages, the first push-access problem (W-T2)
@@ -10,12 +10,17 @@ Three sessions, two different computers:
   Flask security settings, the move to `data/raw/en.csv`, the decision-numbering rename, and
   catching the agent's fabricated evidence in D-T4 (W-T4)
 
+**Correction (2026-12-14):** this file previously said sessions 01–02 ran on a different
+(Mac) computer and the export was simply unavailable here. That was wrong. All three
+sessions ran on this computer. Sessions 01–02's Claude Code session was not yet connected
+to this GitHub repository (W-T2: no push access), so I manually uploaded the finished files
+through the GitHub web interface (W-T3) and deleted that local session afterwards, to avoid
+confusion with the repository state once the files were already up. No export of it exists
+to recover. Session 03's raw transcript likewise was not kept.
+
 **Unlike Gulmira's and Ulzhan's logs, these are not machine extracts of a full session
-export.** Sessions 01–02 ran in the Claude Code desktop app on a different (Mac) computer
-than this one; I do not have that export available here, so those two files are my own
-written summary of what happened, not a verbatim transcript. Session 03 ran in this
-session (Windows computer) and is likewise a summary I wrote afterwards, not a script
-extract — the raw transcript was not saved.
+export.** All three files (01, 02, 03) are my own written summary of what happened,
+written afterwards, not a verbatim transcript or a script extract.
 
 No labelled-message redaction was needed: unlike `ru.csv`/`kk.csv`, all of `data/raw/en.csv`
 is `origin: agent_draft`, `labelled_by: Tomiris` — I am the prompt's own author and reviewed
